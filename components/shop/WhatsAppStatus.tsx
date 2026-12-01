@@ -36,7 +36,7 @@ export default function WhatsAppStatus({
   if (!changed && (verified || registered === true)) {
     return (
       <p className="flex items-center gap-2 text-xs text-emerald-700" role="status">
-        <CheckCircle2 className="size-3.5" aria-hidden /> Verified on WhatsApp. Buyers see a WhatsApp button.
+        <CheckCircle2 className="size-3.5" aria-hidden /> Verified. Buyers can tap WhatsApp on your listings to chat with you.
       </p>
     );
   }
@@ -46,8 +46,8 @@ export default function WhatsAppStatus({
       <p className="flex items-start gap-2 text-xs text-amber-700" role="status">
         <MessageCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         {changed
-          ? `Verify ${draft} to show a WhatsApp button. We'll save this number and send a code to it on WhatsApp.`
-          : `Verify this number to show a WhatsApp button. We'll send a code to ${draft} on WhatsApp.`}{" "}
+          ? `Verify ${draft} so buyers can chat with you on WhatsApp. We'll send a code to it on WhatsApp.`
+          : `Verify this number so buyers can chat with you on WhatsApp. We'll send a code to ${draft} on WhatsApp.`}{" "}
         Until then, buyers can message you on Midora.
       </p>
       <VerifyContactButton
@@ -56,6 +56,11 @@ export default function WhatsAppStatus({
         label="WhatsApp number"
         sendCode={async () => {
           const sent = await apiShops.sendShopWhatsAppCode(shopId, changed ? draft : undefined);
+          if (sent.verified) {
+            // Already verified on another of the seller's shops: no code needed.
+            onVerified(await apiShops.getShop(shopId));
+            return "verified";
+          }
           if (changed) onNumberSaved(sent.whatsapp_number);
         }}
         confirmCode={async (code) => onVerified(await apiShops.verifyShopWhatsAppCode(shopId, code))}

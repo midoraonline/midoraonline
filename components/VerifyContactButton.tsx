@@ -11,6 +11,7 @@ type Props = {
   disabled?: boolean;
   /** Shown in error copy, e.g. "phone number" or "WhatsApp number". */
   label?: string;
+  /** Resolve to "verified" when no code is needed (the number is already proved). */
   sendCode: () => Promise<unknown>;
   /** Should persist the verified number/flag on success (throws on failure). */
   confirmCode: (code: string) => Promise<unknown>;
@@ -39,7 +40,11 @@ export default function VerifyContactButton({
     setError(null);
     setStage("sending");
     try {
-      await sendCode();
+      if ((await sendCode()) === "verified") {
+        setStage("idle");
+        onSuccess?.();
+        return;
+      }
       setStage("code");
     } catch (err) {
       const msg =

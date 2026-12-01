@@ -342,7 +342,7 @@ export default function MerchantShopSettingsPage() {
             ) : null}
             {tab === "contact" ? (
               <>
-                <SettingsRow title="Shop contacts" description="How buyers reach you. Buyers see a WhatsApp button once you verify your number with a WhatsApp code.">
+                <SettingsRow title="Shop contacts" description="How buyers reach you. Verify your WhatsApp number with a code so buyers can chat with you there.">
                   <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Shop email (optional)</label>

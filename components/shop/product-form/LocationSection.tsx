@@ -1,9 +1,8 @@
 import LocationInput from "@/components/LocationInput";
-import ListingReachFields from "@/components/post/ListingReachFields";
 import FormSection, { FieldError, SectionHeading } from "./FormSection";
 import type { SectionProps } from "./types";
 
-/** Location (required to publish) plus reach fields. */
+/** Location (required to publish). Anything else about the listing comes from its category fields. */
 export default function LocationSection({
   draft,
   setDraft,
@@ -27,7 +26,6 @@ export default function LocationSection({
         placeholder={shopLocationLabel || "e.g. Kisasi, Kampala"}
       />
       <FieldError message={showErrors ? errors.location_name : null} />
-      <ListingReachFields kind={draft.kind} meta={draft.meta} onChange={(meta) => setDraft((d) => ({ ...d, meta }))} />
       {showErrors && errors.phone ? (
         <p className="text-xs text-[color:var(--error)]">
           {errors.phone}{" "}

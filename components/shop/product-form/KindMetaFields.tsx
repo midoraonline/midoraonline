@@ -103,7 +103,7 @@ export default function KindMetaFields({
   const has = (key: string) => catFields.some((f) => f.key === key);
   const set: Setter = (patch) => setDraft((d) => ({ ...d, meta: { ...d.meta, ...patch } }));
   const showOptional =
-    kind === "product" ? !has("brand") : kind === "service" || !(has("deadline") && has("requirements"));
+    kind === "product" ? !has("brand") : kind === "opportunity" && !(has("deadline") && has("requirements"));
   return (
     <>
       {kind === "product" ? (
@@ -137,22 +137,6 @@ export default function KindMetaFields({
         <div className="space-y-4">
           {kind === "product" ? (
             <MetaText label="Brand" value={meta.brand} placeholder="e.g. Samsung, Nike" onChange={(brand) => set({ brand })} />
-          ) : null}
-          {kind === "service" ? (
-            <>
-              <MetaText
-                label="Availability"
-                value={meta.availability}
-                placeholder="e.g. Mon–Sat 9am–6pm"
-                onChange={(availability) => set({ availability })}
-              />
-              <MetaText
-                label="Service area"
-                value={meta.service_area}
-                placeholder="e.g. Kampala and Wakiso"
-                onChange={(service_area) => set({ service_area })}
-              />
-            </>
           ) : null}
           {kind === "opportunity" ? <OpportunityFields meta={meta} set={set} has={has} /> : null}
         </div>

@@ -6,6 +6,26 @@ import type { FormDraft, SetDraft } from "./types";
 
 export type SuggestionKey = "title" | "description" | "category";
 
+const MIN_TITLE = 10;
+const MIN_DESCRIPTION = 40;
+
+/** What's still missing before the AI check is worth running (empty = ready). */
+export function aiCheckMissing(draft: FormDraft): string[] {
+  const missing: string[] = [];
+  if (draft.title.trim().length < MIN_TITLE) missing.push("a clear title");
+  if (draft.description.trim().length < MIN_DESCRIPTION) missing.push("a few lines about it");
+  if (!draft.category.trim()) missing.push("a category");
+  return missing;
+}
+
+/** "Add a clear title and a category to check with AI." */
+export function aiCheckHint(missing: string[]): string {
+  if (!missing.length) return "Ready. AI will tell you what to improve.";
+  const list =
+    missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]}`;
+  return `Add ${list} to check with AI.`;
+}
+
 /** AI quality verdict for the draft, plus accept/dismiss of its suggested replacements. */
 export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: () => ListingQualityRequest) {
   const [aiCheck, setAiCheck] = useState<ListingQualityResponse | null>(null);
@@ -23,18 +43,31 @@ export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: 
     }
     setAiCheck(null);
     setDismissed({});
-  }, [draft.title, draft.description, draft.category, draft.image_urls.length, draft.price_ugx, draft.location_name, metaKey]);
+  }, [
+    draft.title,
+    draft.description,
+    draft.category,
+    draft.image_urls.length,
+    draft.price_ugx,
+    draft.location_name,
+    metaKey,
+  ]);
 
   async function runQualityCheck() {
     if (aiChecking) return;
-    if (!draft.title.trim() || !draft.description.trim()) {
-      toast.error("Add a title and description first, then run the AI check.");
+    const missing = aiCheckMissing(draft);
+    if (missing.length) {
+      toast.error(aiCheckHint(missing));
       return;
     }
     setAiChecking(true);
     try {
       const result = await checkListingQuality(buildRequest());
       setAiCheck(result);
+      // The results sit at the end of the form; bring them into view wherever the button was.
+      requestAnimationFrame(() =>
+        document.getElementById("ai-review-results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
       if (result.ok) {
         toast.success("Your listing looks good", { description: result.feedback });
       } else {
@@ -70,7 +103,19 @@ export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: 
     }
   }
 
-  return { aiCheck, setAiCheck, aiChecking, setAiChecking, dismissed, dismiss, runQualityCheck, applySuggestion };
+  const missing = aiCheckMissing(draft);
+  return {
+    missing,
+    ready: missing.length === 0,
+    aiCheck,
+    setAiCheck,
+    aiChecking,
+    setAiChecking,
+    dismissed,
+    dismiss,
+    runQualityCheck,
+    applySuggestion,
+  };
 }
 
 export type AiReviewState = ReturnType<typeof useAiReview>;

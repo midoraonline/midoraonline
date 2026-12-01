@@ -6,10 +6,20 @@ import { toast } from "sonner";
 import StepFrame, { ActionBar, FormError } from "@/components/post/StepFrame";
 import EmailContactRow from "@/components/post/contacts/EmailContactRow";
 import WhatsAppContactRow from "@/components/post/contacts/WhatsAppContactRow";
-import ExtraPhoneNumbers, { extraPhonesFromContacts, extraPhonesToContacts, type ExtraPhone } from "@/components/shop/ExtraPhoneNumbers";
+import ExtraPhoneNumbers, {
+  extraPhonesFromContacts,
+  extraPhonesToContacts,
+  type ExtraPhone,
+} from "@/components/shop/ExtraPhoneNumbers";
 import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/dashboard/ui";
 import { track } from "@/lib/analytics";
-import { contactPreviewParts, displayPhone, fetchContactCheck, saveShopContacts, type ContactCheck } from "@/lib/shop/contactCheck";
+import {
+  contactPreviewParts,
+  displayPhone,
+  fetchContactCheck,
+  saveShopContacts,
+  type ContactCheck,
+} from "@/lib/shop/contactCheck";
 import { platformActionMessage } from "@/lib/platformMessages";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,6 +43,7 @@ export default function ContactsStep({
   const [skipped, setSkipped] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingNumbers, setSavingNumbers] = useState(false);
   const initial = useRef<{ check: ContactCheck; extras: string; shopEmail: string } | null>(null);
 
   useEffect(() => {
@@ -42,7 +53,11 @@ export default function ContactsStep({
       .then((next) => {
         if (!active) return;
         const nextExtras = extraPhonesFromContacts(next.extra_phones);
-        initial.current = { check: next, extras: JSON.stringify(nextExtras), shopEmail: next.shop_email ?? "" };
+        initial.current = {
+          check: next,
+          extras: JSON.stringify(nextExtras),
+          shopEmail: next.shop_email ?? "",
+        };
         setCheck(next);
         setExtras(nextExtras);
         setShopEmail(next.shop_email ?? "");
@@ -61,6 +76,27 @@ export default function ContactsStep({
     extra_phones: extraPhonesToContacts(extras),
     shop_email: shopEmail.trim() || null,
   };
+
+  const savedNumbers = initial.current ? (JSON.parse(initial.current.extras) as ExtraPhone[]).map((p) => p.value) : [];
+
+  async function saveNumbers(list: ExtraPhone[]) {
+    if (!target || !initial.current) return;
+    setSavingNumbers(true);
+    setError(null);
+    try {
+      await saveShopContacts(target, { contacts: extraPhonesToContacts(list) });
+      const cleaned = list.filter((p) => p.value.trim());
+      initial.current = { ...initial.current, extras: JSON.stringify(cleaned) };
+      setExtras(cleaned);
+      toast.success("Numbers saved.");
+    } catch (err) {
+      const message = platformActionMessage(err, "We couldn't save your numbers. Check your connection and try again.");
+      setError(message);
+      toast.error(message);
+    } finally {
+      setSavingNumbers(false);
+    }
+  }
 
   async function finish() {
     if (!check || !initial.current) return;
@@ -95,7 +131,10 @@ export default function ContactsStep({
       });
       onContinue();
     } catch (err) {
-      const message = platformActionMessage(err, "We couldn't save your contact details. Check your connection and try again.");
+      const message = platformActionMessage(
+        err,
+        "We couldn't save your contact details. Check your connection and try again.",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -104,10 +143,17 @@ export default function ContactsStep({
   }
 
   const accountPhone = check?.account_phone.number;
+  const digits = (n: string | null | undefined) => (n ?? "").replace(/\D/g, "");
+  // The WhatsApp number is already shown above, so don't list it again under calls.
+  const showAccountPhone = !!accountPhone && digits(accountPhone) !== digits(check?.whatsapp.number);
   return (
     <StepFrame
       title="How will buyers reach you?"
-      subtitle={compact ? "You're all set. Check it once more before you post." : "Check how buyers can contact you about this listing."}
+      subtitle={
+        compact
+          ? "You're all set. Check it once more before you post."
+          : "Check how buyers can contact you about this listing."
+      }
       onBack={onBack}
     >
       {!check ? (
@@ -136,23 +182,45 @@ export default function ContactsStep({
                 onSkip={setSkipped}
                 onNumberSaved={(number) => setCheck((c) => c && { ...c, whatsapp: { number, verified: false } })}
                 onVerified={(shop) =>
-                  setCheck((c) => c && { ...c, whatsapp: { number: shop.whatsapp_number ?? c.whatsapp.number, verified: true } })
+                  setCheck(
+                    (c) =>
+                      c && {
+                        ...c,
+                        whatsapp: {
+                          number: shop.whatsapp_number ?? c.whatsapp.number,
+                          verified: true,
+                        },
+                      },
+                  )
                 }
               />
               <div className="space-y-3">
-                <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <Phone className="size-4 text-muted" aria-hidden /> Phone numbers
-                </p>
-                {accountPhone ? (
+                <div className="space-y-0.5">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Phone className="size-4 text-muted" aria-hidden /> Numbers for calls
+                  </p>
+                  <p className="text-xs text-muted">Buyers can only call these numbers, not WhatsApp them.</p>
+                </div>
+                {showAccountPhone ? (
                   <p className="flex items-center gap-1.5 text-sm text-foreground">
                     {check.account_phone.verified ? (
                       <CheckCircle2 className="size-4 text-[color:var(--success)]" aria-label="Verified" />
                     ) : null}
-                    {displayPhone(accountPhone)}
-                    <span className="text-xs text-muted">· your account number</span>
+                    {displayPhone(accountPhone!)}
+                    <span className="text-xs text-muted">· the number you signed up with</span>
                   </p>
                 ) : null}
-                {target ? <ExtraPhoneNumbers value={extras} onChange={setExtras} idPrefix="contacts-extra-phone" /> : null}
+                {target ? (
+                  <ExtraPhoneNumbers
+                    value={extras}
+                    onChange={setExtras}
+                    idPrefix="contacts-extra-phone"
+                    whatsappNumber={check.whatsapp.number}
+                    savedNumbers={savedNumbers}
+                    onSave={(list) => void saveNumbers(list)}
+                    saving={savingNumbers}
+                  />
+                ) : null}
               </div>
               <EmailContactRow
                 address={check.account_email.address}
@@ -161,14 +229,30 @@ export default function ContactsStep({
                 onShopEmailChange={setShopEmail}
                 canEditShopEmail={!!target}
                 onVerified={(status) =>
-                  setCheck((c) => c && { ...c, account_email: { address: status.email, verified: status.email_verified } })
+                  setCheck(
+                    (c) =>
+                      c && {
+                        ...c,
+                        account_email: { address: status.email, verified: status.email_verified },
+                      },
+                  )
                 }
               />
             </div>
           )}
-          <div className="rounded-lg bg-surface-subtle px-3 py-2.5 text-sm text-foreground" aria-live="polite">
-            <span className="text-muted">Buyers will see: </span>
-            {live ? contactPreviewParts(live).join(" · ") : null}
+          <div className="space-y-1 rounded-lg bg-surface-subtle px-3 py-2.5 text-sm text-foreground" aria-live="polite">
+            <p className="text-muted">Buyers will see:</p>
+            {live && contactPreviewParts(live).length ? (
+              <ul className="space-y-0.5">
+                {contactPreviewParts(live).map((part) => (
+                  <li key={part.label}>
+                    <span className="font-medium">{part.label}</span> {part.value}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Messages on Midora only. Add a number so buyers can reach you faster.</p>
+            )}
           </div>
           {compact ? (
             <button

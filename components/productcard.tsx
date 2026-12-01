@@ -485,6 +485,9 @@ export default function ProductCard({
       {listingKind === "product" && price > 0 && product.negotiable !== false && (
         <span className="text-[10px] font-medium text-muted">· Negotiable</span>
       )}
+      {listingKind === "service" && price > 0 && listingMeta.pricing_model === "fixed" && !isBudget && (
+        <span className="text-[10px] font-medium text-muted sm:text-[11px]">· Fixed price</span>
+      )}
     </div>
   );
 

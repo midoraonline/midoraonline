@@ -11,7 +11,10 @@ import { displayPhone } from "@/lib/shop/contactCheck";
 const LINK = "dm-focus rounded text-sm font-medium text-accent underline-offset-2 hover:underline";
 const SKIP_NOTE = "Many buyers prefer WhatsApp. Without it, buyers can still message you on Midora.";
 
-/** WhatsApp for this shop/profile, proved with a code sent on WhatsApp (not the account SMS check). */
+/**
+ * The one WhatsApp number for this shop/profile, proved with a code sent on WhatsApp (not the account SMS check).
+ * A number the seller already verified on another shop arrives verified, so no second code.
+ */
 export default function WhatsAppContactRow({
   shopId,
   number,
@@ -38,7 +41,7 @@ export default function WhatsAppContactRow({
 
   const heading = (
     <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-      <WhatsAppIcon className="size-4 text-[color:var(--success)]" /> WhatsApp
+      <WhatsAppIcon className="size-4 text-[color:var(--success)]" /> WhatsApp number
     </p>
   );
 
@@ -51,6 +54,7 @@ export default function WhatsAppContactRow({
             <CheckCircle2 className="size-4 text-[color:var(--success)]" aria-label="Verified" />
             {displayPhone(saved)}
           </p>
+          <p className="text-xs text-muted">Verified. Buyers can tap WhatsApp on your listing to chat with you.</p>
         </div>
         <button type="button" onClick={() => setEditing(true)} className={LINK}>
           Change number

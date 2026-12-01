@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BTN_GHOST, BTN_PRIMARY } from "@/components/dashboard/ui";
 
 /** Sticky action bar: above the mobile BottomNav when present, else hugging the viewport. */
@@ -9,6 +10,7 @@ export default function SubmitBar({
   isDirty,
   critical,
   onCancel,
+  aiButton,
 }: {
   mode: "add" | "edit";
   hasBottomNav: boolean;
@@ -17,6 +19,8 @@ export default function SubmitBar({
   isDirty: boolean;
   critical: boolean;
   onCancel: () => void;
+  /** Phone/tablet only: on desktop the AI check sits under the preview. */
+  aiButton?: ReactNode;
 }) {
   const label = saving
     ? "Saving…"
@@ -45,6 +49,7 @@ export default function SubmitBar({
         >
           {label}
         </button>
+        {aiButton ? <div className="min-w-0 flex-1 sm:max-w-48 sm:flex-none lg:hidden">{aiButton}</div> : null}
         <button type="button" onClick={onCancel} disabled={saving} className={`${BTN_GHOST} mr-auto`}>
           Cancel
         </button>

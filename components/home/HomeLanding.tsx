@@ -757,16 +757,16 @@ function ListingTypeTabs({
   onSelect: (kind: ListingKind | null) => void;
 }) {
   const tabs = [
-    { label: "All", kind: null, dot: "bg-accent", on: "bg-accent text-white shadow-sm shadow-accent/30" },
-    { label: "Products", kind: "product" as const, dot: "bg-listing-product-accent", on: "bg-listing-product text-listing-product-foreground ring-1 ring-listing-product-accent/50" },
-    { label: "Services", kind: "service" as const, dot: "bg-listing-service-accent", on: "bg-listing-service text-listing-service-foreground ring-1 ring-listing-service-accent/50" },
-    { label: "Opportunities", kind: "opportunity" as const, dot: "bg-listing-opportunity-accent", on: "bg-listing-opportunity text-listing-opportunity-foreground ring-1 ring-listing-opportunity-accent/50" },
+    { label: "All", kind: null, on: "bg-accent text-white shadow-sm shadow-accent/30" },
+    { label: "Products", kind: "product" as const, on: "bg-listing-product text-listing-product-foreground ring-1 ring-listing-product-accent/50" },
+    { label: "Services", kind: "service" as const, on: "bg-listing-service text-listing-service-foreground ring-1 ring-listing-service-accent/50" },
+    { label: "Opportunities", kind: "opportunity" as const, on: "bg-listing-opportunity text-listing-opportunity-foreground ring-1 ring-listing-opportunity-accent/50" },
   ];
 
   return (
-    <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-none">
+    <div className="flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 scrollbar-none">
       <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-surface p-0.5 ring-1 ring-foreground/10" role="group" aria-label="Browse listing types">
-        {tabs.map(({ label, kind, dot, on }) => {
+        {tabs.map(({ label, kind, on }) => {
           const active = kind === null ? allActive : selected === kind;
           return (
             <button
@@ -774,11 +774,10 @@ function ListingTypeTabs({
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(kind)}
-              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-all active:scale-95 ${
+              className={`inline-flex h-7 shrink-0 items-center rounded-full px-2 text-xs font-semibold transition-all active:scale-95 ${
                 active ? on : "text-foreground/70 hover:bg-foreground/[0.05] hover:text-foreground"
               }`}
             >
-              {active ? null : <span className={`size-1.5 rounded-full ${dot}`} aria-hidden />}
               {label}
             </button>
           );
@@ -786,9 +785,8 @@ function ListingTypeTabs({
       </div>
       <Link
         href="/shops"
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-semibold text-foreground/70 ring-1 ring-foreground/10 transition-all hover:text-foreground hover:ring-accent/40 active:scale-95"
+        className="inline-flex h-8 shrink-0 items-center rounded-full bg-surface px-2.5 text-xs font-semibold text-foreground/70 ring-1 ring-foreground/10 transition-all hover:text-foreground hover:ring-accent/40 active:scale-95"
       >
-        <span className="size-1.5 rounded-full bg-listing-shop-accent ring-1 ring-foreground/20" aria-hidden />
         Shops
       </Link>
     </div>
