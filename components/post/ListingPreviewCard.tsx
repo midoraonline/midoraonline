@@ -1,54 +1,70 @@
 "use client";
 
-import { intentPreview } from "@/lib/listingIntentForm";
+import ProductCard, { type ProductCardData } from "@/components/productcard";
+import { isVideoUrl } from "@/lib/api/products";
+import type { Shop } from "@/lib/api/shops";
 import type { ListingDraft } from "@/lib/schemas/listingForm";
 
-const PREVIEW_COVER: Record<string, string> = {
-  product: "bg-listing-product text-listing-product-foreground",
-  service: "bg-listing-service text-listing-service-foreground",
-  opportunity: "bg-listing-opportunity text-listing-opportunity-foreground",
-};
+const amount = (raw: string) => Number(String(raw).replace(/[^0-9.]/g, "")) || 0;
 
-/** Desktop side preview in the post form. Intent text and CTA follow the card rules. */
-export default function ListingPreviewCard({ draft }: { draft: ListingDraft }) {
-  const cover = draft.image_urls.find((u) => !/\.(mp4|webm|mov)(\?|$)/i.test(u));
-  const price = Number(String(draft.price_ugx).replace(/[^0-9.]/g, ""));
-  const intent = draft.kind === "product" ? null : intentPreview(draft.kind, draft.meta, draft.category);
-  const title = draft.title.trim() || "Your listing title";
+/** The draft as the feed card will show it. The id is empty, so no impressions are tracked. */
+function previewCardData(draft: ListingDraft, shop: Shop | null, sellerName: string | null): ProductCardData {
+  const price = amount(draft.price_ugx);
+  const sale = amount(draft.sale_price);
+  const discounted = draft.kind !== "opportunity" && sale > 0 && sale < price;
+  const media = draft.image_urls.map((u) => u.trim()).filter(Boolean);
+  const photos = media.filter((u) => !isVideoUrl(u));
+  // Buyers only get the WhatsApp button for a verified number.
+  const whatsapp = shop?.whatsapp_verified && shop.whatsapp_number?.trim() ? shop.whatsapp_number : null;
+  const location = typeof shop?.location === "string" ? shop.location : (shop?.location?.display ?? null);
+  return {
+    id: "",
+    slug: "",
+    title: draft.title.trim() || "Your listing title",
+    priceUGX: price,
+    originalPriceUGX: discounted ? price : undefined,
+    discountPriceUGX: discounted ? sale : null,
+    imageUrls: photos,
+    hasVideo: media.length > photos.length,
+    shopLogoUrl: shop?.logo_url ?? undefined,
+    shopWhatsApp: whatsapp,
+    sellerId: shop?.owner_id ?? "preview",
+    shop: {
+      id: shop?.id ?? "",
+      name: shop?.name ?? sellerName ?? "Your name",
+      slug: shop?.slug ?? "",
+      trust_badges: shop?.trust_badges,
+      location,
+      is_personal: shop ? Boolean(shop.is_personal) : true,
+      seller_name: shop?.seller_name ?? sellerName,
+      joined_at: shop?.joined_at,
+      last_active_at: new Date().toISOString(),
+    },
+    category: draft.category || null,
+    location_name: draft.location_name.trim() || null,
+    item_type: draft.kind,
+    negotiable: draft.is_negotiable,
+    listing_meta: draft.meta as Record<string, unknown>,
+    updated_at: new Date().toISOString(),
+    likeCount: 0,
+    isLiked: false,
+  };
+}
+
+/** Desktop side preview in the post form: the real feed card, so colours and the WhatsApp button match the live listing. */
+export default function ListingPreviewCard({
+  draft,
+  shop,
+  sellerName,
+}: {
+  draft: ListingDraft;
+  shop: Shop | null;
+  sellerName: string | null;
+}) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-xs">
-      <div className={`relative aspect-[4/3] ${cover ? "bg-surface-muted" : PREVIEW_COVER[draft.kind] ?? "bg-accent/10 text-accent"}`}>
-        {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="size-full object-cover" />
-        ) : intent ? (
-          <div className="flex size-full flex-col items-start justify-start gap-1 p-4 text-left">
-            {intent.intentLabel ? (
-              <span className="text-[13px] font-bold uppercase tracking-wide">{intent.intentLabel}</span>
-            ) : null}
-            <span className="line-clamp-2 text-lg font-bold leading-tight" title={title}>{title}</span>
-          </div>
-        ) : (
-          <div className="grid size-full place-items-center p-4 text-center">
-            <span className="line-clamp-2 text-lg font-bold uppercase tracking-tight">
-              {draft.category || draft.kind}
-            </span>
-          </div>
-        )}
-      </div>
-      <div className="space-y-1 p-3">
-        {intent?.categoryLabel ? <p className="truncate text-xs font-medium text-muted">{intent.categoryLabel}</p> : null}
-        <p className="line-clamp-2 text-sm font-medium text-foreground">{title}</p>
-        <p className="text-sm font-semibold tabular-nums text-foreground">
-          {price > 0 ? `UGX ${new Intl.NumberFormat("en-UG").format(price)}` : "Price"}
-        </p>
-        <p className="truncate text-xs text-muted">{draft.location_name || "Location"}</p>
-        {intent ? (
-          <span className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-lg bg-accent text-sm font-semibold text-white">
-            {intent.ctaLabel}
-          </span>
-        ) : null}
-      </div>
+    // inert: looks real, but nothing in the preview can be tapped or focused.
+    <div inert className="select-none">
+      <ProductCard product={previewCardData(draft, shop, sellerName)} />
     </div>
   );
 }

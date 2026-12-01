@@ -89,13 +89,22 @@ export function displayPhone(e164: string): string {
   return m ? `0${m[1]} ${m[2]} ${m[3]}` : e164;
 }
 
-/** "WhatsApp ✓ · Call 0700 123 456 · Email ✓". Unverified WhatsApp stays hidden from buyers. */
-export function contactPreviewParts(check: ContactCheck): string[] {
-  const parts: string[] = [];
-  if (check.whatsapp.verified && check.whatsapp.number) parts.push("WhatsApp ✓");
-  const call = (check.account_phone.verified ? check.account_phone.number : null) ?? text(check.extra_phones[0]?.value);
-  if (call) parts.push(`Call ${displayPhone(call)}`);
-  if (check.shop_email || check.account_email.verified) parts.push("Email ✓");
-  parts.push("Midora messages");
+/** What buyers see, one line each: "WhatsApp 0700 123 456", "Calls 0759 835 917", "Email name@example.com". */
+export function contactPreviewParts(check: ContactCheck): { label: string; value: string }[] {
+  const digits = (n: string | null | undefined) => (n ?? "").replace(/\D/g, "");
+  const parts: { label: string; value: string }[] = [];
+  // Unverified WhatsApp stays hidden from buyers.
+  const whatsapp = check.whatsapp.verified ? check.whatsapp.number : null;
+  if (whatsapp) parts.push({ label: "WhatsApp", value: displayPhone(whatsapp) });
+  const seen = new Set([digits(whatsapp)].filter(Boolean));
+  const calls: string[] = [];
+  for (const n of [check.account_phone.verified ? check.account_phone.number : null, ...check.extra_phones.map((c) => text(c.value))]) {
+    if (!n || seen.has(digits(n))) continue;
+    seen.add(digits(n));
+    calls.push(displayPhone(n));
+  }
+  if (calls.length) parts.push({ label: "Calls", value: calls.join(", ") });
+  const email = check.shop_email ?? (check.account_email.verified ? check.account_email.address : null);
+  if (email) parts.push({ label: "Email", value: email });
   return parts;
 }

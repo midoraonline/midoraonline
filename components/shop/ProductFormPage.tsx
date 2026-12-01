@@ -5,6 +5,7 @@ import ListingPreviewCard from "@/components/post/ListingPreviewCard";
 import ListingTypeSummary from "@/components/shop/ListingTypeSummary";
 import { indefiniteArticle, LISTING_KIND_LABEL } from "@/lib/listingMeta";
 import { useSettingsHref } from "@/lib/settingsHref";
+import AiCheckButton from "./product-form/AiCheckButton";
 import AiReviewSection from "./product-form/AiReviewSection";
 import CategorySection from "./product-form/CategorySection";
 import DetailsSection from "./product-form/DetailsSection";
@@ -136,10 +137,15 @@ export default function ProductFormPage({
         </form>
       </div>
 
-      <aside className="hidden lg:block">
-        <div className="sticky top-20">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Preview</p>
-          <ListingPreviewCard draft={draft} />
+      {/* self-stretch: the column must be as tall as the form, or the sticky card has nowhere to stick. */}
+      <aside className="hidden lg:block lg:self-stretch">
+        <div className="sticky top-20 space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">How buyers will see it</p>
+          <ListingPreviewCard draft={draft} shop={form.shop} sellerName={form.sessionUser?.full_name?.trim() || null} />
+          {form.shop && !form.shop.whatsapp_verified ? (
+            <p className="text-xs text-muted">Verify your WhatsApp number so buyers get a WhatsApp button.</p>
+          ) : null}
+          <AiCheckButton ai={ai} className="pt-2" />
         </div>
       </aside>
 
@@ -151,6 +157,7 @@ export default function ProductFormPage({
         isDirty={form.isDirty}
         critical={Boolean(ai.aiCheck?.critical)}
         onCancel={submit.handleCancel}
+        aiButton={<AiCheckButton ai={ai} showHint={false} compact />}
       />
     </div>
   );

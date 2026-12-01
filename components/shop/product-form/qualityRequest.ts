@@ -43,8 +43,6 @@ export function buildQualityRequest(
   }
   if (draft.kind === "service") {
     details["Pricing model"] = optionLabel(PRICING_MODEL_OPTIONS, draft.meta.pricing_model);
-    details.Availability = draft.meta.availability ?? "";
-    details["Service area"] = draft.meta.service_area ?? "";
   }
   if (draft.kind === "opportunity") {
     details.Compensation = optionLabel(COMPENSATION_OPTIONS, draft.meta.compensation);

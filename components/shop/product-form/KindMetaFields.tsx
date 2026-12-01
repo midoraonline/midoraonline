@@ -73,7 +73,7 @@ function OpportunityFields({ meta, set, has }: { meta: ListingMeta; set: Setter;
       {!has("requirements") ? (
         <div className="space-y-1.5">
           <label htmlFor="opportunity-requirements" className="block text-sm font-medium text-foreground">
-            Applicant requirements {OPTIONAL}
+            Who can apply {OPTIONAL}
           </label>
           <textarea
             id="opportunity-requirements"
@@ -81,7 +81,7 @@ function OpportunityFields({ meta, set, has }: { meta: ListingMeta; set: Setter;
             rows={3}
             value={meta.requirements ?? ""}
             onChange={(e) => set({ requirements: e.target.value || undefined })}
-            placeholder="Experience, qualifications, documents, or availability applicants need"
+            placeholder="Experience, qualifications or documents needed"
           />
         </div>
       ) : null}
@@ -103,32 +103,32 @@ export default function KindMetaFields({
   const has = (key: string) => catFields.some((f) => f.key === key);
   const set: Setter = (patch) => setDraft((d) => ({ ...d, meta: { ...d.meta, ...patch } }));
   const showOptional =
-    kind === "product" ? !has("brand") : kind === "service" || !(has("deadline") && has("requirements"));
+    kind === "product" ? !has("brand") : kind === "opportunity" && !(has("deadline") && has("requirements"));
   return (
     <>
       {kind === "product" ? (
         <MetaSelect
           label="Condition"
           value={meta.condition}
-          placeholder="Select condition…"
+          placeholder="Choose condition"
           options={CONDITION_OPTIONS}
           onChange={(v) => set({ condition: v as ListingMeta["condition"] })}
         />
       ) : null}
       {kind === "service" ? (
         <MetaSelect
-          label="Pricing model"
+          label="How you charge"
           value={meta.pricing_model}
-          placeholder="Select model…"
+          placeholder="Choose how you charge"
           options={PRICING_MODEL_OPTIONS}
           onChange={(v) => set({ pricing_model: v as ListingMeta["pricing_model"] })}
         />
       ) : null}
       {kind === "opportunity" ? (
         <MetaSelect
-          label="Compensation"
+          label="Pay"
           value={meta.compensation}
-          placeholder="Select compensation…"
+          placeholder="Choose pay type"
           options={COMPENSATION_OPTIONS}
           onChange={(v) => set({ compensation: v as ListingMeta["compensation"] })}
         />
@@ -137,22 +137,6 @@ export default function KindMetaFields({
         <div className="space-y-4">
           {kind === "product" ? (
             <MetaText label="Brand" value={meta.brand} placeholder="e.g. Samsung, Nike" onChange={(brand) => set({ brand })} />
-          ) : null}
-          {kind === "service" ? (
-            <>
-              <MetaText
-                label="Availability"
-                value={meta.availability}
-                placeholder="e.g. Mon–Sat 9am–6pm"
-                onChange={(availability) => set({ availability })}
-              />
-              <MetaText
-                label="Service area"
-                value={meta.service_area}
-                placeholder="e.g. Kampala & Wakiso"
-                onChange={(service_area) => set({ service_area })}
-              />
-            </>
           ) : null}
           {kind === "opportunity" ? <OpportunityFields meta={meta} set={set} has={has} /> : null}
         </div>

@@ -8,7 +8,7 @@ import { useSessionStore } from "@/lib/state/session-store";
 import { draftsEqual, emptyDraft, productToDraft } from "./draft";
 import type { FormDraft } from "./types";
 import { useCategoryFields } from "./useCategoryFields";
-import { useShopLocationLabel } from "./useShopLocationLabel";
+import { useFormShop } from "./useShopLocationLabel";
 import { intentErrorsFor } from "./validation";
 
 type Options = {
@@ -34,7 +34,7 @@ export function useProductDraft({ mode, product, shopId, itemType, listingKind, 
   const sessionUser = useSessionStore((s) => s.user);
   const planTier = sessionUser?.plan_tier ?? "basic";
   const mediaLimits = mediaLimitsFor(planTier);
-  const shopLocationLabel = useShopLocationLabel(shopId);
+  const { locationLabel: shopLocationLabel, shop } = useFormShop(shopId);
   const { categoryParts, catFields, parentHasChildren } = useCategoryFields(draft.category);
 
   // Changing the type step keeps the draft but resets kind-specific fields (adjusted during render).
@@ -105,6 +105,7 @@ export function useProductDraft({ mode, product, shopId, itemType, listingKind, 
     categoryParts,
     catFields,
     shopLocationLabel,
+    shop,
     mediaLimits,
     planTier,
     sessionUser,
