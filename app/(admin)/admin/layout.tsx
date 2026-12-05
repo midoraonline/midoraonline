@@ -24,6 +24,7 @@ const SECONDARY: DashboardNavItem[] = [
   { href: "/admin/subscriptions", label: "Subscriptions", icon: <IconReceipt /> },
   { href: "/admin/feedback", label: "Feedback", icon: <IconFeedback /> },
   { href: "/admin/features", label: "Features", icon: <IconTune /> },
+  { href: "/admin/telemetry", label: "API health", icon: <IconPulse /> },
   { href: "/admin/settings", label: "Settings", icon: <IconSettings /> },
 ];
 
@@ -49,6 +50,13 @@ function IconChart() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M3 3v18h18" />
       <path d="M7 15l4-4 3 3 5-6" />
+    </svg>
+  );
+}
+function IconPulse() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
     </svg>
   );
 }

@@ -1,4 +1,5 @@
 import { apiFetch } from "./base";
+import type { HomeFeedProduct } from "./products";
 import type { IntentModeRow } from "./categories";
 import type { IntentMode } from "@/lib/listingIntent";
 import type { CategoryMetaField } from "@/lib/listingMeta";
@@ -502,6 +503,42 @@ export function testFeedConfig(overrides: Record<string, number>, sample_size = 
     "/api/v1/admin/feed/config/test",
     { method: "POST", body: { overrides, sample_size } },
   );
+}
+
+export type FeedPreviewLane = "product" | "service" | "opportunity";
+
+export type FeedPreviewSide = {
+  stage: number;
+  eligible: number;
+  type_mix: boolean;
+  paid: boolean;
+  has_more: boolean;
+  lanes_on_page: Record<FeedPreviewLane, number>;
+  available: Partial<Record<FeedPreviewLane, number>>;
+  scores: Record<string, { score: number | null; parts: Record<string, number>; mode: string | null }>;
+  cards: HomeFeedProduct[];
+};
+
+export type FeedPreviewResponse = {
+  page: number;
+  limit: number;
+  area: string;
+  unchanged: boolean;
+  draft_version: string;
+  current: FeedPreviewSide;
+  draft: FeedPreviewSide;
+  /** Organic Home position under the live (`before`) and draft (`after`) settings. */
+  changes: Record<string, { before: number | null; after: number }>;
+  summary: { moved_up: number; moved_down: number; new_on_page: number; left_page: number };
+};
+
+/** Home as a first-time visitor would see it with the draft settings, next to the live Home. Saves nothing. */
+export function previewFeedConfig(body: { overrides: Record<string, number>; page: number; limit: number; area?: string | null }, signal?: AbortSignal) {
+  return apiFetch<FeedPreviewResponse>("/api/v1/admin/feed/config/preview", {
+    method: "POST",
+    body: { ...body, area: body.area || undefined },
+    signal,
+  });
 }
 
 export type AdminCategory = {

@@ -272,17 +272,21 @@ export default function ProductCard({
   layout = "vertical",
   impressionPosition,
   imagePriority = false,
+  trackImpressions = true,
 }: {
   product: ProductCardData;
   layout?: "vertical" | "horizontal";
   impressionPosition?: number;
   imagePriority?: boolean;
+  /** Off for admin previews, so looking at a draft feed never counts as a buyer seeing the listing. */
+  trackImpressions?: boolean;
 }) {
   const impressionRef = useImpressionTracker<HTMLElement>({
     listingId: product.id,
     shopId: product.shop.id,
     pool: product.placement ?? "organic",
     position: impressionPosition,
+    enabled: trackImpressions,
   });
 
   const waHref = product.shopWhatsApp?.trim()
