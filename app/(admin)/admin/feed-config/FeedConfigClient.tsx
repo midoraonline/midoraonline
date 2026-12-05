@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { apiAdmin } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/api/base";
 import type { FeedConfigResponse, FeedConfigTestResponse } from "@/lib/api/admin";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { writeFeedDraft } from "@/lib/feedDraft";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT, ErrorState, PageHeader, PageSkeleton } from "@/components/dashboard/ui";
 
 const GROUPS: Array<{ title: string; description: string; keys: string[] }> = [
@@ -223,6 +225,13 @@ export default function FeedConfigClient() {
     return out;
   }, [config, effective]);
 
+  // Shares the draft with the Feed preview tab, which rebuilds Home as these values change.
+  useEffect(() => {
+    if (!config || mixError) return;
+    const id = window.setTimeout(() => writeFeedDraft(buildOverrides()), 300);
+    return () => window.clearTimeout(id);
+  }, [config, mixError, buildOverrides]);
+
   const save = useCallback(async () => {
     setSaving(true);
     setStatus(null);
@@ -280,12 +289,15 @@ export default function FeedConfigClient() {
     <div className="space-y-8">
       <PageHeader
         title="Feed tuning"
-        description="Weights, quality limits, growth stages and block rules for the shared feed. Saving rebuilds the feed order."
+        description="Weights, quality limits, growth stages and block rules for the shared feed. Open Preview feed in a new tab to watch Home change as you edit, then save. Saving rebuilds the feed order."
         action={
           <div className="flex flex-wrap items-center gap-3">
             <button onClick={() => setConfirmReset(true)} disabled={saving} className={BTN_TEXT}>
               Reset to defaults
             </button>
+            <Link href="/admin/feed-config/preview" target="_blank" rel="noopener" className={BTN_SECONDARY}>
+              Preview feed
+            </Link>
             <button onClick={runTest} disabled={testing || Boolean(mixError)} className={BTN_SECONDARY}>
               {testing ? "Testing…" : "Test changes"}
             </button>
