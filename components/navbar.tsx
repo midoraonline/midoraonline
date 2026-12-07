@@ -14,7 +14,6 @@ import { settingsHref } from "@/lib/settingsHref";
 import { useChatUnreadCount } from "@/lib/hooks/useChatUnreadCount";
 import { MaterialSymbol } from "@/components/MaterialSymbol";
 import { Loader2, Menu, X } from "lucide-react";
-import ProductSearchBar from "@/components/browse/ProductSearchBar";
 import UserAvatar from "@/components/UserAvatar";
 
 import { LogOut } from "lucide-react";
@@ -224,8 +223,6 @@ export default function Navbar({
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [signingIn, startSignIn] = useTransition();
   const unread = useChatUnreadCount("navbar-unread");
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -287,20 +284,6 @@ export default function Navbar({
 
   const onChatPage = pathname === "/chat";
 
-  useEffect(() => {
-    if (pathname !== "/") return;
-    const urlQ = new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
-    if (urlQ) setSearchQuery(urlQ);
-  }, [pathname]);
-
-  function submitNavbarSearch(q?: string) {
-    const term = (q ?? searchQuery).trim();
-    if (!term) return;
-    setSearchOpen(false);
-    const path = `/?q=${encodeURIComponent(term)}`;
-    router.push(path);
-  }
-
   return (
     <>
       <header className="sticky top-0 z-sticky border-b border-border bg-background">
@@ -350,20 +333,7 @@ export default function Navbar({
             })}
           </nav>
 
-          <div className="ml-auto hidden min-w-[14rem] flex-1 lg:flex lg:max-w-md lg:min-w-[14rem]">
-            <div className="w-full">
-              <ProductSearchBar
-                value={searchQuery}
-                onChange={setSearchQuery}
-                onSubmit={submitNavbarSearch}
-                placeholder="Search listings…"
-                ariaLabel="Search listings"
-                variant="navbar"
-              />
-            </div>
-          </div>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0 lg:gap-2" suppressHydrationWarning>
+          <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-2" suppressHydrationWarning>
             {onlineCount > 0 ? (
               <span
                 className="hidden items-center gap-1.5 rounded-full border border-accent/15 bg-accent/5 px-2.5 py-1 text-[11px] font-semibold text-accent lg:inline-flex"
@@ -379,20 +349,6 @@ export default function Navbar({
                 </span>
               </span>
             ) : null}
-
-            <button
-              type="button"
-              onClick={() => setSearchOpen((open) => !open)}
-              className="inline-flex size-9 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-foreground/[0.06] lg:hidden dm-focus"
-              aria-label={searchOpen ? "Close search" : "Open search"}
-              aria-expanded={searchOpen}
-            >
-              {searchOpen ? (
-                <X className="size-5" strokeWidth={2.25} />
-              ) : (
-                <MaterialSymbol name="search" className="!text-lg" />
-              )}
-            </button>
 
             {session.isAuthenticated ? (
               <>
@@ -493,26 +449,6 @@ export default function Navbar({
             >
               {open ? <X className="size-5" strokeWidth={2.25} /> : <Menu className="size-5" />}
             </button>
-          </div>
-        </div>
-
-        <div
-          className={`overflow-hidden transition-all duration-200 ease-out lg:hidden ${
-            searchOpen ? "max-h-20 border-t border-border" : "max-h-0"
-          }`}
-        >
-          <div className="px-4 py-2.5">
-            <ProductSearchBar
-              value={searchQuery}
-              onChange={setSearchQuery}
-              onSubmit={(q) => {
-                submitNavbarSearch(q);
-                setSearchOpen(false);
-              }}
-              placeholder="Search listings…"
-              ariaLabel="Search listings"
-              variant="navbar"
-            />
           </div>
         </div>
 

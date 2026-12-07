@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Clock, Search, TrendingUp, X } from "lucide-react";
 import useSWR from "swr";
 
@@ -21,6 +21,7 @@ export default function ProductSearchBar({
   className = "",
   showSuggestions = true,
   variant = "default",
+  trailing,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -29,7 +30,9 @@ export default function ProductSearchBar({
   ariaLabel?: string;
   className?: string;
   showSuggestions?: boolean;
-  variant?: "default" | "navbar";
+  variant?: "default" | "navbar" | "banner";
+  /** Extra content rendered inside the shell, after the submit button. */
+  trailing?: ReactNode;
 }) {
   const session = useAppSession();
   const [focused, setFocused] = useState(false);
@@ -105,10 +108,15 @@ export default function ProductSearchBar({
 
   const showPanel = showSuggestions && focused && visibleSuggestions.length > 0;
   const navbar = variant === "navbar";
+  const banner = variant === "banner";
 
-  const shellClass = navbar
-    ? "flex items-center rounded-full bg-surface-subtle p-1 shadow-[inset_0_0_0_1px_var(--border)] transition-shadow focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--accent),0_0_0_3px_rgba(212,101,60,0.1)]"
-    : "flex items-center rounded-xl bg-surface-subtle p-1 shadow-[inset_0_0_0_1px_var(--border)] transition-shadow focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--accent),0_0_0_3px_rgba(212,101,60,0.1)]";
+  const focusRing =
+    "transition-shadow focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--accent),0_0_0_3px_rgba(212,101,60,0.1)]";
+  const shellClass = banner
+    ? "flex items-center gap-1 rounded-full bg-accent/[0.06] p-1 shadow-[inset_0_0_0_1px_rgba(212,101,60,0.22)] transition-[background-color,box-shadow] hover:bg-accent/[0.09] focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--accent),0_0_0_4px_rgba(212,101,60,0.12)]"
+    : navbar
+      ? `flex items-center rounded-full bg-surface-subtle p-1 shadow-[inset_0_0_0_1px_var(--border)] ${focusRing}`
+      : `flex items-center rounded-xl bg-surface-subtle p-1 shadow-[inset_0_0_0_1px_var(--border)] ${focusRing}`;
 
   return (
     <form
@@ -121,7 +129,10 @@ export default function ProductSearchBar({
       className={`relative ${className}`}
     >
       <div className={shellClass}>
-        <Search className="ml-2.5 size-4 shrink-0 text-muted sm:ml-3" aria-hidden />
+        <Search
+          className={`ml-2.5 size-4 shrink-0 sm:ml-3 ${banner ? "text-accent" : "text-muted"}`}
+          aria-hidden
+        />
         <input
           ref={inputRef}
           type="text"
@@ -137,7 +148,9 @@ export default function ProductSearchBar({
           aria-label={ariaLabel}
           aria-expanded={showPanel}
           aria-controls={showPanel ? "search-suggestions" : undefined}
-          className="h-8 min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted/70 sm:h-9"
+          className={`min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted/70 ${
+            banner ? "h-9 sm:h-10 sm:text-[15px]" : "h-8 sm:h-9"
+          }`}
         />
         {hasValue ? (
           <button
@@ -152,16 +165,29 @@ export default function ProductSearchBar({
             <X className="size-3.5" strokeWidth={2.25} />
           </button>
         ) : null}
-        <button
-          type="submit"
-          aria-label="Search"
-          className={`inline-flex h-8 shrink-0 items-center gap-1.5 bg-accent px-3 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-60 sm:h-9 sm:px-4 sm:text-sm ${
-            navbar ? "rounded-full" : "rounded-lg"
-          }`}
-        >
-          <Search className="size-3.5 sm:hidden" aria-hidden />
-          <span className="hidden sm:inline">Search</span>
-        </button>
+        {banner ? (
+          hasValue ? (
+            <button
+              type="submit"
+              aria-label="Search"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-white shadow-sm shadow-accent/30 transition-all hover:bg-accent-hover active:scale-95 sm:size-10"
+            >
+              <Search className="size-4" strokeWidth={2.5} aria-hidden />
+            </button>
+          ) : null
+        ) : (
+          <button
+            type="submit"
+            aria-label="Search"
+            className={`inline-flex h-8 shrink-0 items-center gap-1.5 bg-accent px-3 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-60 sm:h-9 sm:px-4 sm:text-sm ${
+              navbar ? "rounded-full" : "rounded-lg"
+            }`}
+          >
+            <Search className="size-3.5 sm:hidden" aria-hidden />
+            <span className="hidden sm:inline">Search</span>
+          </button>
+        )}
+        {trailing}
       </div>
 
       {showPanel ? (
