@@ -491,7 +491,7 @@ export default function HomeLanding({
 
   return (
     <div className="relative w-full">
-      <GuestGetNoticedBanner />
+      <GuestGetNoticedBanner query={query} onSearch={commitSearch} />
       <div className="mb-1.5 flex flex-col gap-2 sm:mb-2 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-4">
         <div className="order-1 min-w-0 lg:flex-1">
         <ListingTypeTabs
