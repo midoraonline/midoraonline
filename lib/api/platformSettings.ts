@@ -185,11 +185,64 @@ function sortSwitches(items: FeatureSwitch[]): FeatureSwitch[] {
   });
 }
 
+export const ANNOUNCEMENT_KEY = "site_announcement";
+export const ANNOUNCEMENT_MESSAGE_MAX = 160;
+export const ANNOUNCEMENT_LABEL_MAX = 30;
+
+export type Announcement = { message: string; linkUrl: string | null; linkLabel: string | null };
+
+/** Admin view of the top strip: on/off plus what's saved, even when off. */
+export type AnnouncementSetting = Announcement & { enabled: boolean; updatedAt: string | null };
+
+const str = (raw: unknown) => (typeof raw === "string" ? raw.trim() : "");
+
+export function parseAnnouncement(raw: unknown): Announcement | null {
+  const row = asRecord(raw);
+  const message = str(row?.message);
+  if (!row || !message) return null;
+  const linkUrl = str(row.link_url) || null;
+  const linkLabel = str(row.link_label) || null;
+  return { message, linkUrl: linkUrl && linkLabel ? linkUrl : null, linkLabel: linkUrl && linkLabel ? linkLabel : null };
+}
+
+function announcementSettingFrom(data: unknown): AnnouncementSetting | null {
+  const root = asRecord(data);
+  const bag = root?.items ?? root?.settings ?? data;
+  const rows = Array.isArray(bag) ? bag : asRecord(bag) ? [{ ...asRecord(bag), key: ANNOUNCEMENT_KEY }] : [];
+  const row = rows.map(asRecord).find((r) => r && (r.key ?? r.id) === ANNOUNCEMENT_KEY);
+  if (!row) return null;
+  const value = asRecord(row.value) ?? {};
+  return {
+    enabled: Boolean(row.enabled),
+    message: str(value.message),
+    linkUrl: str(value.link_url) || null,
+    linkLabel: str(value.link_label) || null,
+    updatedAt: str(row.updated_at) || null,
+  };
+}
+
+export async function getAnnouncementSetting(): Promise<AnnouncementSetting | null> {
+  return announcementSettingFrom(await apiFetch<unknown>("/api/v1/admin/settings"));
+}
+
+export async function updateAnnouncement(next: { enabled: boolean } & Announcement): Promise<AnnouncementSetting> {
+  const data = await apiFetch<unknown>("/api/v1/admin/settings", {
+    method: "PATCH",
+    body: {
+      key: ANNOUNCEMENT_KEY,
+      enabled: next.enabled,
+      value: { message: next.message, link_url: next.linkUrl ?? "", link_label: next.linkLabel ?? "" },
+    },
+  });
+  return announcementSettingFrom(data) ?? { ...next, updatedAt: new Date().toISOString() };
+}
+
 export type PublicSettings = {
   analytics: boolean;
   flags: Record<string, boolean>;
   limits: MediaLimits;
   planLimits: PlanMediaLimits;
+  announcement: Announcement | null;
 };
 
 export function parsePublicSettings(data: unknown): PublicSettings {
@@ -201,7 +254,8 @@ export function parsePublicSettings(data: unknown): PublicSettings {
   if (direct != null && flags.analytics == null) flags.analytics = direct;
   const limits = parseMediaLimits(root?.limits);
   const planLimits = parsePlanMediaLimits({ default: root?.limits, plans: root?.plan_limits });
-  return { analytics: flags.analytics === true, flags, limits, planLimits };
+  const announcement = parseAnnouncement(root?.announcement);
+  return { analytics: flags.analytics === true, flags, limits, planLimits, announcement };
 }
 
 export async function listAdminSwitches(): Promise<FeatureSwitch[]> {
@@ -233,7 +287,13 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     return parsePublicSettings(data);
   } catch (err) {
     if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
-      return { analytics: false, flags: { analytics: false }, limits: DEFAULT_MEDIA_LIMITS, planLimits: parsePlanMediaLimits(null) };
+      return {
+        analytics: false,
+        flags: { analytics: false },
+        limits: DEFAULT_MEDIA_LIMITS,
+        planLimits: parsePlanMediaLimits(null),
+        announcement: null,
+      };
     }
     throw err;
   }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/navbar";
+import AnnouncementBar from "@/components/AnnouncementBar";
 import Footer from "@/components/footer";
-import { Mail, MapPin } from "lucide-react";
 import ShopHeader from "@/components/shop/ShopHeader";
 import ShopHeroActionBar from "@/components/shop/ShopHeroActionBar";
 import ShopPageEffects from "@/components/shop/ShopPageEffects";
@@ -95,27 +95,7 @@ export default async function ShopLayout({
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {!skipShopViewPing ? <ShopPageEffects shopId={shop.id} /> : null}
-      <div className="border-b border-primary/20 bg-primary text-primary-foreground">
-        <div className="dm-container flex h-9 items-center justify-center sm:justify-between">
-          <div className="hidden items-center gap-4 text-xs text-primary-foreground/75 sm:flex">
-            <a
-              href="mailto:midoraonline@gmail.com"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-primary-foreground"
-            >
-              <Mail className="size-3.5 text-accent" />
-              midoraonline@gmail.com
-            </a>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-3.5 text-accent" />
-              Kampala, Uganda
-            </span>
-          </div>
-          <div className="text-xs text-primary-foreground/80">
-            Open a shop for{" "}
-            <span className="font-semibold text-accent">UGX 5,000 a month</span>
-          </div>
-        </div>
-      </div>
+      <AnnouncementBar />
       <Navbar shopLogoUrl={shop.logo_url} shopName={shop.name} />
       {!isManagementRoute ? (
         <>

@@ -113,7 +113,7 @@ export default function ProductSearchBar({
   const focusRing =
     "transition-shadow focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--accent),0_0_0_3px_rgba(212,101,60,0.1)]";
   const shellClass = banner
-    ? "flex items-center gap-1 rounded-full bg-accent/[0.06] p-1 shadow-[inset_0_0_0_1px_rgba(212,101,60,0.22)] transition-[background-color,box-shadow] hover:bg-accent/[0.09] focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--accent),0_0_0_4px_rgba(212,101,60,0.12)]"
+    ? "flex items-center gap-1 rounded-full bg-accent/[0.06] p-1 shadow-[inset_0_0_0_1px_rgba(212,101,60,0.22)] transition-[background-color,box-shadow] hover:bg-accent/[0.09] focus-within:bg-surface focus-within:shadow-[inset_0_0_0_1px_var(--border-strong),0_1px_3px_rgba(0,0,0,0.06)]"
     : navbar
       ? `flex items-center rounded-full bg-surface-subtle p-1 shadow-[inset_0_0_0_1px_var(--border)] ${focusRing}`
       : `flex items-center rounded-xl bg-surface-subtle p-1 shadow-[inset_0_0_0_1px_var(--border)] ${focusRing}`;

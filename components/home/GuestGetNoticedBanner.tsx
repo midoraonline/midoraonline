@@ -36,13 +36,14 @@ export default function GuestGetNoticedBanner({
       trailing={
         <Link
           href="/open-shop"
-          aria-label="Open your shop"
-          className="dm-focus group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent pl-1.5 pr-1.5 text-xs font-semibold text-white shadow-sm shadow-accent/30 transition-all hover:bg-accent-hover hover:shadow-md active:scale-95 sm:h-10 sm:pr-3 sm:text-[13px]"
+          className="dm-focus group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent pl-1.5 pr-3 text-xs font-semibold text-white shadow-sm shadow-accent/30 transition-all hover:bg-accent-hover hover:shadow-md active:scale-95 sm:h-10 sm:text-[13px]"
         >
           <span className="grid size-6 place-items-center rounded-full bg-white/20 sm:size-7">
             <PiStorefrontFill className="size-3.5" aria-hidden />
           </span>
-          <span className="hidden sm:inline">Open your shop</span>
+          <span className="whitespace-nowrap">
+            Open <span className="hidden sm:inline">your </span>shop
+          </span>
           <PiArrowRightBold
             className="hidden size-3 transition-transform group-hover:translate-x-0.5 sm:block"
             aria-hidden

@@ -12,6 +12,7 @@ import DashboardHeader from "./DashboardHeader";
 import DashboardFooter from "./DashboardFooter";
 import { BTN_SECONDARY } from "./ui";
 import { X } from "lucide-react";
+import AnnouncementBar from "@/components/AnnouncementBar";
 
 export type DashboardNavItem = {
   href: string;
@@ -289,6 +290,7 @@ export default function DashboardShell({
 
         {/* Main content column */}
         <div className="flex min-w-0 flex-1 flex-col">
+          <AnnouncementBar compact />
           <DashboardHeader screenName={screenName} role={role} />
           <main className="dm-dash flex-1 overflow-x-hidden pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
             {/* Dashboards use the full content column (AGENTS.md §1.2). */}

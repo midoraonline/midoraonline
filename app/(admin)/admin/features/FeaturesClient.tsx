@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { mutate } from "swr";
 import SettingsSwitch from "@/components/settings/SettingsSwitch";
 import { ApiError, apiErrorMessage } from "@/lib/api/base";
+import AnnouncementEditor from "./AnnouncementEditor";
 import {
+  ANNOUNCEMENT_KEY,
   listAdminSwitches,
   MEDIA_LIMITS_KEY,
   updateAdminSwitch,
@@ -80,7 +82,7 @@ export default function FeaturesClient() {
     }
   }
 
-  const switches = items.filter((item) => item.key !== MEDIA_LIMITS_KEY);
+  const switches = items.filter((item) => item.key !== MEDIA_LIMITS_KEY && item.key !== ANNOUNCEMENT_KEY);
 
   return (
     <div>
@@ -88,6 +90,7 @@ export default function FeaturesClient() {
         title="Features"
         description="Turn platform features on or off. Changes save straight away."
       />
+      <AnnouncementEditor />
       <Link
         id="media-limits"
         href="/admin/plans"
