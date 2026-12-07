@@ -9,7 +9,13 @@ async function loadPublicSettings() {
   try {
     return await getPublicSettings();
   } catch {
-    return { analytics: false, flags: { analytics: false }, limits: DEFAULT_MEDIA_LIMITS, planLimits: FALLBACK_PLAN_LIMITS };
+    return {
+      analytics: false,
+      flags: { analytics: false },
+      limits: DEFAULT_MEDIA_LIMITS,
+      planLimits: FALLBACK_PLAN_LIMITS,
+      announcement: null,
+    };
   }
 }
 
@@ -26,6 +32,8 @@ export function usePublicSettings() {
     mediaLimits: data?.limits ?? DEFAULT_MEDIA_LIMITS,
     /** Caps for the poster's plan (users.plan_tier; missing -> Basic). */
     mediaLimitsFor: (plan?: string | null) => limitsForPlan(data?.planLimits ?? FALLBACK_PLAN_LIMITS, plan),
+    /** Top-strip message; null when off or not loaded yet. */
+    announcement: data?.announcement ?? null,
     flags,
   };
 }
