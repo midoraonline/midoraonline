@@ -60,8 +60,10 @@ import { cardCategoryLabel, readCardIntent, safeApplicationLink } from "@/lib/ca
 import { CTA_LABEL } from "@/lib/listingIntent";
 import ListingIntentLine, { WhatsAppCtaContent } from "@/components/product/ListingIntentLine";
 import ApplyLinkButton from "@/components/product/ApplyLinkButton";
+import JsonLd from "@/lib/seo/JsonLd";
+import { breadcrumbSchema, listingSchema } from "@/lib/seo/schema";
+import { categoryByLabel, categoryPath, metaDescription, NOINDEX, SITE } from "@/lib/seo/site";
 
-const SITE = "https://www.midoraonline.com";
 
 function formatUGX(value: number) {
   return new Intl.NumberFormat("en-UG", {
@@ -94,7 +96,7 @@ export async function generateMetadata({
   const id = resolveProductIdFromPageSlug(slug);
   const product = await getProductById(id);
   if (!product) {
-    return { title: "Listing | Midora Online" };
+    return { title: "Listing not found", robots: NOINDEX };
   }
 
   const canonicalSlug = productPageSlug(product);
@@ -103,9 +105,12 @@ export async function generateMetadata({
   const images = productImageUrls(product);
   const price = productPriceUgx(product);
   const textOnly = isTextOnlyListing(product.item_type, images.length);
-  const desc =
-    (product.description && product.description.trim().slice(0, 160)) ||
-    (price > 0 ? `${product.title}, ${formatUGX(price)} on Midora Online.` : `${product.title} on Midora Online.`);
+  const place = product.location_name?.trim() || product.shop?.location?.trim();
+  const desc = metaDescription(
+    product.description,
+    `${product.title}${price > 0 ? `, ${formatUGX(price)}` : ""}${place ? ` in ${place}` : ""}. Contact the seller on Midora Online.`,
+  );
+  const live = product.status ? product.status === "active" && product.is_published !== false : product.is_published !== false;
   const ogImages = images[0]
     ? [{ url: images[0], alt: product.title }]
     : textOnly
@@ -113,7 +118,7 @@ export async function generateMetadata({
       : [{ url: `${SITE}/logo.png`, alt: "Midora Online" }];
 
   return {
-    title: `${product.title} | Midora Online`,
+    title: place && !product.title.toLowerCase().includes(place.toLowerCase()) ? `${product.title} in ${place}` : product.title,
     description: desc,
     keywords: [product.title, product.category ?? "", "Midora Online", "Uganda"].filter(
       Boolean,
@@ -133,6 +138,7 @@ export async function generateMetadata({
       ...(ogImages ? { images: ogImages.map((i) => i.url) } : {}),
     },
     alternates: { canonical: url },
+    ...(live ? {} : { robots: NOINDEX }),
   };
 }
 
@@ -222,8 +228,20 @@ export default async function ProductDetails({
         })()
       : null;
 
+  const live = product.status ? product.status === "active" && product.is_published !== false : product.is_published !== false;
+  const schema = live ? listingSchema(product, listingUrl) : null;
+  const parentCat = categoryByLabel(categoryParts.parentLabel);
+  const subCat = categoryByLabel(categoryParts.subcategoryLabel);
+  const crumbs = [
+    { name: "Home", path: "/" },
+    ...(parentCat ? [{ name: parentCat.label, path: categoryPath(parentCat.slug) }] : []),
+    ...(subCat ? [{ name: subCat.label, path: categoryPath(subCat.slug) }] : []),
+    { name: product.title, path: productPath },
+  ];
+
   return (
     <div className="w-full space-y-6 pb-24 sm:space-y-8 sm:pb-8">
+      <JsonLd data={schema ? [schema, breadcrumbSchema(crumbs)] : [breadcrumbSchema(crumbs)]} />
       <ProductPageEffects
         productId={product.id}
         shopId={shop?.id}
@@ -240,7 +258,13 @@ export default async function ProductDetails({
         <ChevronRight className="size-3 shrink-0 text-muted/40" aria-hidden />
         {product.category ? (
           <>
-            <CategoryDisplay label={product.category} variant="inline" className="!text-[11px] sm:!text-xs" />
+            {subCat || parentCat ? (
+              <Link href={categoryPath((subCat ?? parentCat)!.slug)} className="transition-colors hover:text-accent">
+                <CategoryDisplay label={product.category} variant="inline" className="!text-[11px] sm:!text-xs" />
+              </Link>
+            ) : (
+              <CategoryDisplay label={product.category} variant="inline" className="!text-[11px] sm:!text-xs" />
+            )}
             <ChevronRight className="size-3 shrink-0 text-muted/40" aria-hidden />
           </>
         ) : null}
@@ -594,7 +618,13 @@ export default async function ProductDetails({
                     Category
                   </dt>
                   <dd className="mt-0.5 font-medium text-foreground">
-                    <CategoryDisplay label={product.category} variant="inline" />
+                    {subCat || parentCat ? (
+                      <Link href={categoryPath((subCat ?? parentCat)!.slug)} className="hover:underline">
+                        <CategoryDisplay label={product.category} variant="inline" />
+                      </Link>
+                    ) : (
+                      <CategoryDisplay label={product.category} variant="inline" />
+                    )}
                   </dd>
                 </div>
               ) : null}

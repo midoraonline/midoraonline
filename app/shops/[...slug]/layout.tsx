@@ -9,6 +9,11 @@ import ShopPageEffects from "@/components/shop/ShopPageEffects";
 import ShopChatWidget from "@/components/shopChatWidget";
 import { locationDisplay } from "@/components/shop/shopUtils";
 import { getShopBySlug, getShopBySlugForMetadata, listShopProducts } from "@/lib/api/server";
+import { isOnlineLocation } from "@/lib/listingLocation";
+import { productPageSlug } from "@/lib/productUrl";
+import JsonLd from "@/lib/seo/JsonLd";
+import { breadcrumbSchema, shopSchema } from "@/lib/seo/schema";
+import { metaDescription, NOINDEX, SITE, SITE_LOGO } from "@/lib/seo/site";
 
 export async function generateMetadata({
   params,
@@ -20,24 +25,25 @@ export async function generateMetadata({
   // Soft-fail on upstream 5xx so metadata blips don't crash the RSC tree.
   const shop = await getShopBySlugForMetadata(slugParts[0] ?? "");
 
-  if (!shop) return { title: "Shop | Midora Online" };
+  if (!shop) return { title: "Shop not found", robots: NOINDEX };
 
-  if (slugParts[1] === "analytics") {
+  if (slugParts[1] === "analytics" || slugParts[1] === "edit") {
     return {
-      title: `Analytics — ${shop.name} | Midora Online`,
+      title: `${slugParts[1] === "edit" ? "Edit shop" : "Analytics"} — ${shop.name}`,
       description: `Shop and listing stats for ${shop.name} on Midora Online.`,
+      robots: NOINDEX,
     };
   }
 
-  const title = `${shop.name} | Midora Online`;
-  const description =
-    shop.description ??
-    shop.about ??
-    `See listings from ${shop.name} on Midora Online, the local marketplace for Uganda and Africa.`;
-  const url = `https://www.midoraonline.com/shops/${shop.slug}`;
-  const images = shop.logo_url
-    ? [{ url: shop.logo_url, alt: shop.name }]
-    : [{ url: "https://www.midoraonline.com/logo.png", alt: "Midora Online" }];
+  const shown = locationDisplay(shop.location);
+  const place = isOnlineLocation(shown) ? "" : shown;
+  const title = place ? `${shop.name}, ${place}` : shop.name;
+  const description = metaDescription(
+    shop.description ?? shop.about,
+    `See listings from ${shop.name}${place ? ` in ${place}` : ""} on Midora Online. Contact the seller on WhatsApp or chat.`,
+  );
+  const url = `${SITE}/shops/${shop.slug}`;
+  const images = shop.logo_url ? [{ url: shop.logo_url, alt: shop.name }] : [{ url: SITE_LOGO, alt: "Midora Online" }];
 
   return {
     title,
@@ -92,8 +98,22 @@ export default async function ShopLayout({
   // no extra network round-trip is made). Management routes don't need them.
   const heroProducts = !isManagementRoute ? await listShopProducts(shop.id) : [];
 
+  const listingPaths = heroProducts.map((p) => `/products/${productPageSlug(p)}`);
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      {!isManagementRoute ? (
+        <JsonLd
+          data={[
+            shopSchema({ ...shop, location: isOnlineLocation(locationDisplay(shop.location)) ? null : locationDisplay(shop.location), description: shop.description ?? shop.about ?? null }, listingPaths),
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Shops", path: "/shops" },
+              { name: shop.name, path: `/shops/${shop.slug}` },
+            ]),
+          ]}
+        />
+      ) : null}
       {!skipShopViewPing ? <ShopPageEffects shopId={shop.id} /> : null}
       <AnnouncementBar />
       <Navbar shopLogoUrl={shop.logo_url} shopName={shop.name} />

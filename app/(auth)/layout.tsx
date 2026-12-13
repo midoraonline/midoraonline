@@ -2,6 +2,11 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/seo/site";
+
+/** Signed-in and account pages stay out of search results. */
+export const metadata: Metadata = { robots: NOINDEX };
 
 const HERO_IMAGE = "/hero_lady_market.png";
 

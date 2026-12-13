@@ -456,6 +456,8 @@ export type FeedConfigResponse = {
   applied: Record<string, number>;
   updated_at?: string | null;
   overridable_keys: string[];
+  /** Allowed [min, max] per setting; the API pulls saved values into this range. */
+  bounds?: Record<string, [number, number]>;
 };
 
 export type FeedConfigTestRow = {

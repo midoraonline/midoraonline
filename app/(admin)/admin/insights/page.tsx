@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import InsightsClient from "./InsightsClient";
 
 export const metadata: Metadata = {
-  title: "Insights · Midora Admin",
+  title: "Insights · Admin",
   description:
     "How buyers find listings and contact sellers, where verification stalls, and trust signals.",
 };

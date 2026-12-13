@@ -3,6 +3,11 @@ import type { ReactNode } from "react";
 import DashboardShell, {
   type DashboardNavItem,
 } from "@/components/dashboard/DashboardShell";
+import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/seo/site";
+
+/** Signed-in and account pages stay out of search results. */
+export const metadata: Metadata = { robots: NOINDEX };
 
 const NAV: DashboardNavItem[] = [
   { href: "/admin", label: "Overview", icon: <IconChart />, exact: true },
@@ -14,6 +19,7 @@ const NAV: DashboardNavItem[] = [
   { href: "/admin/listings", label: "Listings", icon: <IconPackage /> },
   { href: "/admin/comments", label: "Comments", icon: <IconMessage /> },
   { href: "/admin/feed-config", label: "Feed tuning", icon: <IconTune /> },
+  { href: "/admin/seo", label: "Search insights", icon: <IconChart /> },
   { href: "/admin/categories", label: "Categories", icon: <IconStore /> },
 ];
 

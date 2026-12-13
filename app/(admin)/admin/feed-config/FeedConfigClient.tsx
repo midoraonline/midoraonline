@@ -8,106 +8,10 @@ import { apiErrorMessage } from "@/lib/api/base";
 import type { FeedConfigResponse, FeedConfigTestResponse } from "@/lib/api/admin";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { writeFeedDraft } from "@/lib/feedDraft";
+import { fillKnobText, KNOB_GROUPS, knobLabel, SCORE_PART_LABEL } from "@/lib/feedKnobs";
+import FeedKnobField, { knobRangeError } from "./_components/FeedKnobField";
+import HowHomeRanks from "./_components/HowHomeRanks";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT, ErrorState, PageHeader, PageSkeleton } from "@/components/dashboard/ui";
-
-const GROUPS: Array<{ title: string; description: string; keys: string[] }> = [
-  {
-    title: "Score weights by stage",
-    description:
-      "Quality, freshness and fair-exposure weights for 1–49, 50–99 and 100+ qualifying listings. Trust and engagement stay off for now.",
-    keys: [
-      "EARLY_QUALITY_WEIGHT",
-      "EARLY_FRESHNESS_WEIGHT",
-      "EARLY_EXPOSURE_WEIGHT",
-      "MID_QUALITY_WEIGHT",
-      "MID_FRESHNESS_WEIGHT",
-      "MID_EXPOSURE_WEIGHT",
-      "LATE_QUALITY_WEIGHT",
-      "LATE_FRESHNESS_WEIGHT",
-      "LATE_EXPOSURE_WEIGHT",
-      "MVP_MID_MIN",
-      "MVP_LATE_MIN",
-      "TRUST_WEIGHT",
-      "ENGAGEMENT_WEIGHT",
-      "FRAUD_MEDIUM_PENALTY",
-      "FOLLOWED_SHOP_LIFT",
-      "FOLLOWED_SHOP_BOOST",
-    ],
-  },
-  {
-    title: "Freshness",
-    description: "Services and opportunities age more slowly. A real edit makes a listing fresh again, at most once per cooldown period.",
-    keys: ["SERVICE_FRESHNESS_STRETCH", "OPPORTUNITY_FRESHNESS_STRETCH", "FRESHNESS_RESET_COOLDOWN_HOURS"],
-  },
-  {
-    title: "Location",
-    description: "How much the buyer's browsing area counts: 50–99 listings, then per type from 100.",
-    keys: ["LOCATION_WEIGHT_MID", "LOCATION_WEIGHT_PRODUCT", "LOCATION_WEIGHT_SERVICE", "LOCATION_WEIGHT_OPPORTUNITY"],
-  },
-  {
-    title: "Quality gates",
-    description: "Minimum listing quality for the feed, the first block, new-listing exploration and paid spots.",
-    keys: ["QUALITY_MIN", "FIRST_BLOCK_QUALITY_FLOOR", "EXPLORATION_MIN_QUALITY", "EXPLORATION_MAX_IMPRESSIONS", "PAID_MIN_QUALITY"],
-  },
-  {
-    title: "Growth stages",
-    description: "Eligible listing counts that switch on stricter rules.",
-    keys: [
-      "STAGE_1_MIN",
-      "STAGE_2_MIN",
-      "STAGE_3_MIN",
-      "STAGE_4_MIN",
-      "STAGE_5_MIN",
-      "STAGE_6_MIN",
-      "PAID_MIN_STAGE",
-      "TYPE_MIX_MIN_STAGE",
-      "ENGAGEMENT_MIN_STAGE",
-      "EXPLORATION_STAGE_3",
-      "EXPLORATION_STAGE_4",
-    ],
-  },
-  {
-    title: "Blocks and mix",
-    description: "Block size, seller cap, paid positions and Home type shares.",
-    keys: [
-      "BLOCK_SIZE",
-      "SELLER_CAP_PER_BLOCK",
-      "MAX_SAME_TYPE_RUN",
-      "MAX_SAME_SUBCATEGORY_RUN",
-      "PAID_SLOT_POSITION",
-      "SPONSORED_SLOT_POSITION",
-      "TYPE_DEPTH_BLOCKS",
-    ],
-  },
-  {
-    title: "Exposure",
-    description: "Listings seen less in this period get a fair-exposure lift. Sellers' views of their own listings never count.",
-    keys: ["EXPOSURE_WINDOW_HOURS"],
-  },
-  {
-    title: "Sessions",
-    description: "How long a buyer's Home order stays stable, and how long recently shown cards wait before repeating.",
-    keys: ["FEED_SESSION_HOURS", "RECENTLY_SHOWN_HOURS"],
-  },
-  {
-    title: "Badges and refresh",
-    description: "Badge windows, Trending thresholds and how long the shared order is reused.",
-    keys: [
-      "NEW_BADGE_HOURS",
-      "CLOSING_SOON_HOURS",
-      "TRENDING_MIN_STAGE",
-      "TRENDING_WINDOW_HOURS",
-      "TRENDING_MIN_UNIQUE_VIEWERS",
-      "TRENDING_MIN_ACTIONS",
-      "TRENDING_TOP_SHARE",
-      "SNAPSHOT_TTL_SECONDS",
-    ],
-  },
-];
-
-const TOGGLE_LABELS: Record<string, string> = {
-  FOLLOWED_SHOP_LIFT: "Lift followed shops for signed-in viewers",
-};
 
 const MIX_LANES = [
   { key: "PRODUCT_SHARE", label: "Products" },
@@ -200,6 +104,15 @@ export default function FeedConfigClient() {
     return out;
   }, [values, mix, mixError, blockSize, config]);
 
+  const rangeErrors = useMemo(
+    () =>
+      KNOB_GROUPS.flatMap((g) => g.keys).filter(
+        (key) => config?.overridable_keys.includes(key) && knobRangeError(values[key] ?? "", config.bounds?.[key]),
+      ),
+    [config, values],
+  );
+  const blocked = Boolean(mixError) || rangeErrors.length > 0;
+
   const changedKeys = useMemo(() => {
     if (!config) return [] as string[];
     const changed: string[] = [];
@@ -289,7 +202,7 @@ export default function FeedConfigClient() {
     <div className="space-y-8">
       <PageHeader
         title="Feed tuning"
-        description="Weights, quality limits, growth stages and block rules for the shared feed. Open Preview feed in a new tab to watch Home change as you edit, then save. Saving rebuilds the feed order."
+        description="Choose what buyers see first on Home. Each setting says what it does and what happens if you raise it. Open Preview feed in a new tab to watch Home change as you edit, then save. Saving rebuilds Home at once."
         action={
           <div className="flex flex-wrap items-center gap-3">
             <button onClick={() => setConfirmReset(true)} disabled={saving} className={BTN_TEXT}>
@@ -298,10 +211,10 @@ export default function FeedConfigClient() {
             <Link href="/admin/feed-config/preview" target="_blank" rel="noopener" className={BTN_SECONDARY}>
               Preview feed
             </Link>
-            <button onClick={runTest} disabled={testing || Boolean(mixError)} className={BTN_SECONDARY}>
+            <button onClick={runTest} disabled={testing || blocked} className={BTN_SECONDARY}>
               {testing ? "Testing…" : "Test changes"}
             </button>
-            <button onClick={save} disabled={saving || changedKeys.length === 0 || Boolean(mixError)} className={BTN_PRIMARY}>
+            <button onClick={save} disabled={saving || changedKeys.length === 0 || blocked} className={BTN_PRIMARY}>
               {saving ? "Saving…" : changedKeys.length ? `Save ${changedKeys.length} change${changedKeys.length === 1 ? "" : "s"}` : "Save changes"}
             </button>
           </div>
@@ -324,6 +237,8 @@ export default function FeedConfigClient() {
         <p className="rounded-lg border border-emerald-500/30 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">{status}</p>
       ) : null}
 
+      <HowHomeRanks values={values} />
+
       {/* Applied overrides summary */}
       <section className="rounded-xl border border-border bg-surface shadow-xs p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -342,9 +257,10 @@ export default function FeedConfigClient() {
             {Object.entries(config.applied).map(([k, v]) => (
               <span
                 key={k}
-                className="rounded-md bg-surface-subtle px-2 py-0.5 text-xs font-mono"
+                title={k}
+                className="rounded-md bg-surface-subtle px-2 py-0.5 text-xs"
               >
-                {k}={String(v)}
+                {knobLabel(k, values)}: {String(v)}
               </span>
             ))}
           </div>
@@ -391,69 +307,33 @@ export default function FeedConfigClient() {
         </p>
       </section>
 
+      {rangeErrors.length ? (
+        <p className="rounded-lg border border-rose-500/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+          {rangeErrors.length === 1 ? "1 setting is" : `${rangeErrors.length} settings are`} outside the allowed range. Fix the field marked in red to save.
+        </p>
+      ) : null}
+
       {/* Editable groups */}
       <div className="space-y-6">
-        {GROUPS.map((group) => {
+        {KNOB_GROUPS.map((group) => {
           const keys = group.keys.filter((k) => config.overridable_keys.includes(k));
           if (keys.length === 0) return null;
           return (
             <section key={group.title} className="rounded-xl border border-border bg-surface shadow-xs p-5">
               <h2 className="text-sm font-semibold">{group.title}</h2>
-              <p className="mt-0.5 text-xs text-muted">{group.description}</p>
+              <p className="mt-0.5 text-xs text-muted">{fillKnobText(group.description, values)}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {keys.map((key) => {
-                  const def = config.defaults[key];
-                  const cur = values[key] ?? "";
-                  const isChanged = String(def ?? "") !== cur;
-                  const toggleLabel = TOGGLE_LABELS[key];
-                  if (toggleLabel) {
-                    const on = Number(cur) > 0;
-                    return (
-                      <label key={key} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
-                        <span>
-                          <span className="block text-xs font-mono font-medium text-foreground/80">{key}</span>
-                          <span className="block text-[11px] text-muted">{toggleLabel}</span>
-                        </span>
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={(e) => setValues((prev) => ({ ...prev, [key]: e.target.checked ? "1" : "0" }))}
-                          className="size-4 accent-[color:var(--accent)]"
-                        />
-                      </label>
-                    );
-                  }
-                  return (
-                    <label key={key} className="block">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono font-medium text-foreground/80">
-                          {key}
-                        </span>
-                        {isChanged ? (
-                          <span className="text-xs text-[color:var(--warning)]">
-                            Changed
-                          </span>
-                        ) : null}
-                      </div>
-                      <input
-                        type="number"
-                        step="any"
-                        value={cur}
-                        onChange={(e) =>
-                          setValues((prev) => ({ ...prev, [key]: e.target.value }))
-                        }
-                        className={`mt-1.5 w-full rounded-lg border px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-accent/50 ${
-                          isChanged
-                            ? "border-amber-500/40 bg-amber-500/[0.04]"
-                            : "border-border bg-surface"
-                        }`}
-                      />
-                      <p className="mt-1 text-[10px] text-muted">
-                        Default {String(def)}
-                      </p>
-                    </label>
-                  );
-                })}
+                {keys.map((key) => (
+                  <FeedKnobField
+                    key={key}
+                    name={key}
+                    value={values[key] ?? ""}
+                    defaultValue={config.defaults[key]}
+                    bounds={config.bounds?.[key]}
+                    values={values}
+                    onChange={(v) => setValues((prev) => ({ ...prev, [key]: v }))}
+                  />
+                ))}
               </div>
             </section>
           );
@@ -467,8 +347,8 @@ export default function FeedConfigClient() {
             <div>
               <h2 className="text-sm font-semibold">Test results</h2>
               <p className="mt-0.5 text-xs text-muted">
-                Scored the {test.summary.sample_size} newest live listings
-                with the values on this page. Nothing was saved.
+                Scored the {test.summary.sample_size} newest live listings with the values on this page. Nothing was saved.
+                This test leaves out area, fair turn and scam-risk penalties. Use Preview feed to see the full Home.
               </p>
             </div>
             <div className="flex flex-wrap gap-4 text-xs">
@@ -528,9 +408,9 @@ export default function FeedConfigClient() {
                           {topComps.map(([k, v]) => (
                             <span
                               key={k}
-                              className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-xs font-mono"
+                              className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-xs"
                             >
-                              {k}: {fmt(v)}
+                              {SCORE_PART_LABEL[k] ?? k}: {fmt(v)}
                             </span>
                           ))}
                         </div>
