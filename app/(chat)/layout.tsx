@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/navbar";
+import { NOINDEX } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "Messages | Midora Online",
+  title: "Messages",
   description: "Chat with buyers and sellers on Midora Online.",
+  robots: NOINDEX,
 };
 
 /**

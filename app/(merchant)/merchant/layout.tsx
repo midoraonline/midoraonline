@@ -3,6 +3,11 @@ import type { ReactNode } from "react";
 import DashboardShell, {
   type DashboardNavItem,
 } from "@/components/dashboard/DashboardShell";
+import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/seo/site";
+
+/** Signed-in and account pages stay out of search results. */
+export const metadata: Metadata = { robots: NOINDEX };
 
 const NAV: DashboardNavItem[] = [
   { href: "/merchant", label: "Overview", icon: <IconHome />, exact: true },

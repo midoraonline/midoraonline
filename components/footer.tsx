@@ -13,6 +13,7 @@ const LINK_GROUPS: LinkGroup[] = [
     heading: "Explore",
     links: [
       { label: "Shops", href: "/shops" },
+      { label: "All categories", href: "/categories" },
       { label: "Browse listings", href: "/" },
       { label: "All deals", href: "/?q=deals" },
     ],

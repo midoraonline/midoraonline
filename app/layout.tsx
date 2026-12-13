@@ -14,6 +14,9 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
 import { AnalyticsProvider } from "@/providers/analyticsProvider";
 import MaintenanceNotice from "@/components/MaintenanceNotice";
 import { BRAND_NAME } from "@/lib/brand";
+import JsonLd from "@/lib/seo/JsonLd";
+import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
+import { SITE } from "@/lib/seo/site";
 import "./globals.css";
 
 // Runs in <head> before hydration so the correct theme class is on <html>
@@ -43,17 +46,29 @@ const SITE_DESCRIPTION =
   "Buy and sell in Uganda. Find products, services, jobs and opportunities near you, and chat with sellers on WhatsApp. Open your shop on Midora Online.";
 
 export const metadata: Metadata = {
-  title: SITE_TITLE,
+  metadataBase: new URL(SITE),
+  title: { default: SITE_TITLE, template: `%s | ${BRAND_NAME}` },
   description: SITE_DESCRIPTION,
+  applicationName: BRAND_NAME,
   keywords: ["midora", "uganda", "kampala", "marketplace", "buy and sell", "online shopping",
     "shops", "products", "services", "jobs", "opportunities", "whatsapp",],
-  authors: [{ name: "Midora Online", url: "https://www.midoraonline.com" }],
-  creator: "Midora Online",
-  publisher: "Midora Online",
+  authors: [{ name: BRAND_NAME, url: SITE }],
+  creator: BRAND_NAME,
+  publisher: BRAND_NAME,
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    url: "https://www.midoraonline.com",
+    url: SITE,
+    siteName: BRAND_NAME,
+    locale: "en_UG",
+    type: "website",
+    images: [{ url: "/logo.png", alt: BRAND_NAME }],
+  },
+  twitter: { card: "summary", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/logo.png"] },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
   },
 };
 
@@ -71,7 +86,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-UG" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -84,6 +99,7 @@ export default function RootLayout({
       <body
         className={`${plusJakarta.variable} ${fraunces.variable} ${ibmPlexMono.variable} font-sans antialiased bg-background text-foreground`}
       >
+        <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <NextSSRPlugin routerConfig={extractRouterConfig(ourFileRouter)} />
         <AppRouterCacheProvider>
           <ThemeProvider>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import FeedPreviewClient from "./FeedPreviewClient";
 
 export const metadata: Metadata = {
-  title: "Feed preview · Midora Admin",
+  title: "Feed preview · Admin",
   description: "See how Home changes with draft feed settings before you save them.",
 };
 
