@@ -858,10 +858,16 @@ html.modal-open body {
     @apply px-4 py-2 text-xs;
   }
 
-  /* Dashboards (v2 warm minimal): white cards on a soft page, brand accent primary. */
+  /*
+   * Dashboards (v2 warm minimal): white cards on a soft page, brand accent primary.
+   * Radius scale (AGENTS.UI.md): surfaces and controls var(--radius); things inside them var(--radius-inner); pills full.
+   */
+  .dm-dash .dm-card,
+  .dm-dash .dm-product-card {
+    border-radius: var(--radius);
+  }
   .dm-dash .dm-card {
     background: var(--surface);
-    border-radius: 0.75rem;
     box-shadow: var(--elev-xs);
   }
   .dm-dash .dm-card-hover:hover {
@@ -895,7 +901,7 @@ html.modal-open body {
   }
   .dm-dash .dm-input,
   .dm-dash .dm-textarea {
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--surface);
     box-shadow: inset 0 0 0 1px var(--border-input), var(--elev-xs);
   }

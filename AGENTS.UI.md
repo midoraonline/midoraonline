@@ -375,6 +375,21 @@ Three layers is enough — Material Design itself uses three. Beyond that, the v
 ---
 
 
+## 6a. Radius scale (dashboards: admin, merchant, customer)
+
+One scale, so every card, button and field feels the same. `rounded-lg` and `rounded-xl` are the same size here (both `--radius`).
+
+| Level | Class | Size | Use for |
+| --- | --- | --- | --- |
+| Surface and control | `rounded-xl` (or `rounded-lg`) | `--radius` 0.75rem | Cards, panels, lists, tables, dialogs, menus, **buttons, icon buttons, inputs, selects, textareas** |
+| Inner | `rounded-md` | about `--radius-inner` | Things inside a surface: badges, tags, thumbnails and images in rows, decorative icon tiles, segmented-control options, skeleton bars |
+| Pill | `rounded-full` | full | Chips and filter pills, avatars, toggles, dots, count bubbles |
+
+- Don't use `rounded-2xl`, `rounded-3xl`, `rounded-sm`, bare `rounded` or one-off values (`rounded-[14px]`) in dashboards. `lib/ui/radius.test.ts` fails on them.
+- A button is a control: never `rounded-md`. Use `BTN_*` from `components/dashboard/ui.tsx` instead of hand-writing buttons.
+- `.dm-input`/`.dm-textarea`, `.dm-card` and listing cards (`.dm-product-card`) inside `.dm-dash` all use `--radius` (see `globals.css`).
+- Public buyer pages keep their own look (listing cards use `--radius-product`).
+
 ## 7. Color & Accessibility
 
 

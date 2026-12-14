@@ -41,7 +41,7 @@ function LogoutModal({
         onClick={onCancel}
         className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
       />
-      <div className="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div className="relative w-full max-w-sm rounded-xl border border-border bg-surface p-6 shadow-xl">
         <div className="mb-4">
           <p className="text-sm font-semibold">Sign out?</p>
           <p className="mt-1 text-sm text-muted">You&apos;ll need to sign in again to open your dashboard.</p>

@@ -101,7 +101,7 @@ export function StatStrip({
           <div key={s.label} className="min-w-0 rounded-xl border border-border bg-surface p-4 shadow-xs">
             <div className="flex items-start justify-between gap-2">
               <dt className="truncate text-sm font-semibold text-foreground-muted">{s.label}</dt>
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent" aria-hidden>
+              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-accent/10 text-accent" aria-hidden>
                 <Icon className="size-4" />
               </span>
             </div>

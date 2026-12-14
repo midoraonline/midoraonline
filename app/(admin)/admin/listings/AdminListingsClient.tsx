@@ -107,7 +107,7 @@ export default function AdminListingsClient({ initialItems, initialTotalPages }:
                   <div className="flex min-w-0 flex-1 gap-3">
                     {listing.image_urls?.[0] ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={listing.image_urls[0]} alt="" className="size-12 shrink-0 rounded-lg object-cover ring-1 ring-border" />
+                      <img src={listing.image_urls[0]} alt="" className="size-12 shrink-0 rounded-md object-cover ring-1 ring-border" />
                     ) : null}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export default function AdminListingsClient({ initialItems, initialTotalPages }:
                               type="button"
                               onClick={() => handleReview(listing.id, "reject")}
                               disabled={reviewing === listing.id}
-                              className="inline-flex h-9 items-center rounded-md bg-rose-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-rose-700 disabled:opacity-50"
+                              className="inline-flex h-9 items-center rounded-lg bg-rose-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-rose-700 disabled:opacity-50"
                             >
                               Yes, reject listing
                             </button>

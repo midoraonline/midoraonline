@@ -43,7 +43,7 @@ export default function ThemeSelector({
           >
             <span
               className={[
-                "grid size-9 shrink-0 place-items-center rounded-lg",
+                "grid size-9 shrink-0 place-items-center rounded-md",
                 active ? "bg-accent text-white" : "bg-surface-subtle text-foreground/70",
               ].join(" ")}
             >
