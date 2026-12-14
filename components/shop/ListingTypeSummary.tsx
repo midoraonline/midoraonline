@@ -20,7 +20,7 @@ export default function ListingTypeSummary({
   onChangeShop?: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2.5">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border px-3 py-2.5">
       <ListingTypeTag kind={listingTypeTagKind(kind, meta)} />
       {shopLabel ? <span className="min-w-0 truncate text-sm text-foreground">{shopLabel}</span> : null}
       {onChangeType || onChangeShop ? (

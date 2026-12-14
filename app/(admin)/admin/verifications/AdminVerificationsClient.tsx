@@ -420,7 +420,7 @@ export default function AdminVerificationsClient({ initialItems }: Props) {
                         href={`/shops/${slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-surface-subtle"
+                        className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:bg-surface-subtle"
                       >
                         View shop ↗
                       </a>
@@ -430,7 +430,7 @@ export default function AdminVerificationsClient({ initialItems }: Props) {
                       onClick={() =>
                         setExpanded((s) => ({ ...s, [v.shop_id]: !isOpen }))
                       }
-                      className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-surface-subtle"
+                      className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:bg-surface-subtle"
                     >
                       {isOpen ? "Hide submission" : "Show submission"}
                     </button>
@@ -586,7 +586,7 @@ export default function AdminVerificationsClient({ initialItems }: Props) {
                             sub.pendingStage!,
                           )
                         }
-                        className="inline-flex h-9 items-center rounded-md bg-foreground px-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-50"
+                        className="inline-flex h-9 items-center rounded-lg bg-foreground px-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-50"
                       >
                         {isBusy
                           ? "Saving…"
@@ -620,7 +620,7 @@ export default function AdminVerificationsClient({ initialItems }: Props) {
                               2,
                             )
                           }
-                          className="inline-flex h-9 items-center rounded-md bg-foreground px-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-50"
+                          className="inline-flex h-9 items-center rounded-lg bg-foreground px-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-50"
                         >
                           {isBusy ? "Saving…" : "Approve identity"}
                         </button>
@@ -637,7 +637,7 @@ export default function AdminVerificationsClient({ initialItems }: Props) {
                               3,
                             )
                           }
-                          className="inline-flex h-9 items-center rounded-md bg-foreground px-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-50"
+                          className="inline-flex h-9 items-center rounded-lg bg-foreground px-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-50"
                         >
                           {isBusy ? "Saving…" : "Approve business"}
                         </button>
@@ -654,7 +654,7 @@ export default function AdminVerificationsClient({ initialItems }: Props) {
                               4,
                             )
                           }
-                          className="inline-flex h-9 items-center rounded-md border border-border px-3.5 text-sm font-medium transition-colors hover:bg-surface-subtle disabled:opacity-50"
+                          className="inline-flex h-9 items-center rounded-lg border border-border px-3.5 text-sm font-medium transition-colors hover:bg-surface-subtle disabled:opacity-50"
                         >
                           {isBusy ? "Saving…" : "Approve professional"}
                         </button>
@@ -688,7 +688,7 @@ export default function AdminVerificationsClient({ initialItems }: Props) {
                           `${shopName} added to the review queue.`,
                         )
                       }
-                      className="inline-flex h-9 items-center rounded-md border border-border px-3.5 text-sm font-medium transition-colors hover:bg-surface-subtle disabled:opacity-50"
+                      className="inline-flex h-9 items-center rounded-lg border border-border px-3.5 text-sm font-medium transition-colors hover:bg-surface-subtle disabled:opacity-50"
                     >
                       Add to review queue
                     </button>

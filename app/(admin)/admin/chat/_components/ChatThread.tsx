@@ -61,7 +61,7 @@ export default function ChatThread({ id, onBack }: { id: string; onBack: () => v
           const fromSeller = m.sender_id === c.seller_id;
           return (
             <li key={m.id} className={`flex ${fromSeller ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${fromSeller ? "bg-accent/10" : "bg-surface-subtle"}`}>
+              <div className={`max-w-[80%] rounded-xl px-3 py-2 text-sm ${fromSeller ? "bg-accent/10" : "bg-surface-subtle"}`}>
                 <p className="text-[11px] font-medium text-muted">{fromSeller ? seller : buyer}</p>
                 <p className="whitespace-pre-wrap break-words">{m.content}</p>
                 <p className="mt-0.5 text-[10px] text-muted">

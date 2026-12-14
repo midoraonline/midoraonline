@@ -24,7 +24,7 @@ function Change({ move }: { move?: { before: number | null; after: number } }) {
   if (!move) return null;
   if (move.before === null) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded bg-accent/10 px-1 font-semibold text-accent">
+      <span className="inline-flex items-center gap-0.5 rounded-md bg-accent/10 px-1 font-semibold text-accent">
         <Sparkles className="size-3" aria-hidden /> New
       </span>
     );
@@ -33,7 +33,7 @@ function Change({ move }: { move?: { before: number | null; after: number } }) {
   if (diff === 0) return <span className="text-muted">Same place</span>;
   const up = diff > 0;
   return (
-    <span className={`inline-flex items-center gap-0.5 rounded px-1 font-semibold ${up ? "bg-success-subtle text-success" : "bg-error-subtle text-error"}`}>
+    <span className={`inline-flex items-center gap-0.5 rounded-md px-1 font-semibold ${up ? "bg-success-subtle text-success" : "bg-error-subtle text-error"}`}>
       {up ? <ArrowUp className="size-3" aria-hidden /> : <ArrowDown className="size-3" aria-hidden />}
       {Math.abs(diff)}
       <span className="sr-only">{up ? "places up" : "places down"} (was #{move.before})</span>
@@ -67,7 +67,7 @@ export default function PreviewGrid({
               <span className="font-semibold text-foreground">#{position}</span>
               <Change move={changes?.[card.id]} />
               <span>{TYPE_LABEL[card.item_type ?? "product"] ?? "Product"}</span>
-              {mode && MODE_LABEL[mode] ? <span className="rounded bg-warning-subtle px-1 text-warning">{MODE_LABEL[mode]}</span> : null}
+              {mode && MODE_LABEL[mode] ? <span className="rounded-md bg-warning-subtle px-1 text-warning">{MODE_LABEL[mode]}</span> : null}
             </div>
             <div className="mb-1.5">
               <ScoreBlock info={info} mode={mode} />

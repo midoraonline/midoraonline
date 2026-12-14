@@ -150,7 +150,7 @@ export const ImageUpload = forwardRef<ImageUploadHandle, ImageUploadProps>(funct
             <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
               <input
                 type="checkbox"
-                className="size-4 rounded border-border text-accent focus:ring-accent"
+                className="size-4 rounded-md border-border text-accent focus:ring-accent"
                 checked={addLogo}
                 onChange={(e) => setAddLogo(e.target.checked)}
               />

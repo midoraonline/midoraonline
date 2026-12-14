@@ -76,7 +76,7 @@ export default function FormModal({
         onClick={onClose}
       />
       <div
-        className={`relative flex w-full max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-bottom,0px)))] flex-col overflow-hidden rounded-t-2xl border border-border bg-surface shadow-2xl sm:max-h-[min(90dvh,720px)] sm:rounded-2xl ${maxWidthClass}`}
+        className={`relative flex w-full max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-bottom,0px)))] flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-2xl sm:max-h-[min(90dvh,720px)] sm:rounded-xl ${maxWidthClass}`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3 sm:px-6 sm:py-4">
           <h2

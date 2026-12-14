@@ -35,7 +35,7 @@ export default function WhatsAppConnectionCard() {
   return (
     <section className={`${CARD} p-4 sm:p-5`} aria-live="polite">
       <div className="flex flex-wrap items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[color:var(--success-subtle)] text-[color:var(--success)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-[color:var(--success-subtle)] text-[color:var(--success)]">
           <WhatsAppIcon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">

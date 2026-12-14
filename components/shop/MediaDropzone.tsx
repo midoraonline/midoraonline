@@ -315,13 +315,13 @@ export function MediaDropzone({
                   <img src={url} alt="" draggable={false} className="pointer-events-none h-full w-full object-cover" />
                 )}
                 {video ? (
-                  <span className="pointer-events-none absolute bottom-1 left-1 inline-flex items-center rounded bg-black/70 p-1 text-white">
+                  <span className="pointer-events-none absolute bottom-1 left-1 inline-flex items-center rounded-md bg-black/70 p-1 text-white">
                     <VideoIcon className="size-3" aria-hidden />
                     <span className="sr-only">Video</span>
                   </span>
                 ) : null}
                 {isCover ? (
-                  <span className="pointer-events-none absolute left-1 top-1 inline-flex items-center gap-0.5 rounded border border-border bg-surface/95 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-foreground shadow-sm">
+                  <span className="pointer-events-none absolute left-1 top-1 inline-flex items-center gap-0.5 rounded-md border border-border bg-surface/95 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-foreground shadow-sm">
                     <Star className="size-2.5 fill-accent text-accent" aria-hidden />
                     Cover
                   </span>
@@ -429,7 +429,7 @@ export function MediaDropzone({
         aria-disabled={disabled || atCapacity}
         aria-label={atCapacity ? "Photo limit reached" : "Add photo"}
         className={[
-          "dm-focus relative cursor-pointer rounded-2xl border-2 border-dashed p-5 text-center transition-all sm:p-7",
+          "dm-focus relative cursor-pointer rounded-xl border-2 border-dashed p-5 text-center transition-all sm:p-7",
           isDragging
             ? "border-accent bg-accent/10 ring-4 ring-accent/20"
             : invalid
@@ -439,7 +439,7 @@ export function MediaDropzone({
         ].join(" ")}
       >
         <div className="mx-auto flex max-w-md flex-col items-center gap-2">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+          <div className="flex size-12 items-center justify-center rounded-xl bg-accent/10 text-accent">
             <UploadCloud className="size-6" aria-hidden />
           </div>
           <p className="text-sm font-bold text-foreground">

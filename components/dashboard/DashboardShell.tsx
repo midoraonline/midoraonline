@@ -238,7 +238,7 @@ export default function DashboardShell({
   if (!allowed) {
     return (
       <div className="grid min-h-[100dvh] place-items-center bg-background p-6">
-        <div className="max-w-md space-y-3 rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
+        <div className="max-w-md space-y-3 rounded-xl border border-border bg-surface p-6 text-center shadow-sm">
           <h1 className="text-xl font-semibold tracking-tight">You can&apos;t open this page</h1>
           <p className="text-sm text-muted">
             Your account can&apos;t open the {roleLabel.toLowerCase()} dashboard. Go back to Midora to keep browsing.

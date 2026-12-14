@@ -273,7 +273,7 @@ export default function ListingManageCard({
       {textOnly ? (
         <Link href={editHref} className="shrink-0" aria-label={product.title || "Edit listing"}>
           <span
-            className={`grid size-14 place-items-center rounded-lg text-base font-semibold uppercase sm:size-16 ${
+            className={`grid size-14 place-items-center rounded-md text-base font-semibold uppercase sm:size-16 ${
               {
                 product: "bg-listing-product text-listing-product-foreground",
                 service: "bg-listing-service text-listing-service-foreground",
