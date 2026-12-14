@@ -8,7 +8,7 @@ const STEPS = [
   "Hide what shouldn't show: expired jobs, paused shops, high scam risk, and listings below the minimum quality.",
   "Score the rest: quality + newness + fair turn, using the weights for the current phase. Extra points and penalties come next.",
   "If the buyer picked an area, blend in how close each listing is.",
-  "Lay out Home in blocks: limit cards per seller, mix products, services and jobs, avoid long runs of one category, and keep trial and paid spots.",
+  "Lay out Home in blocks: limit cards per seller, mix products, services and jobs, avoid long runs of one category, and keep trial, wildcard and paid spots.",
 ];
 
 /** Plain-language summary of the ranking, with the live phase weights. */

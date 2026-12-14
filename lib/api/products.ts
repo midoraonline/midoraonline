@@ -476,7 +476,7 @@ export type HomeFeedProduct = CardIntentFields & {
   first_posted_at?: string | null;
 };
 
-export type FeedPlacement = "organic" | "exploration" | "boosted" | "sponsored";
+export type FeedPlacement = "organic" | "exploration" | "wildcard" | "boosted" | "sponsored";
 /** Public cards get sponsored | closes_today | closing_soon | new; boosted/trending stay tolerated for old payloads. */
 export type CardStatus = "sponsored" | "boosted" | "closes_today" | "closing_soon" | "trending" | "new";
 

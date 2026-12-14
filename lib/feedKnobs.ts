@@ -198,6 +198,22 @@ export const KNOBS: Record<string, Knob> = {
   },
   EXPLORATION_STAGE_3: { label: "Trial spots per block (stage 3)", help: "Spots in each block kept for good listings that few buyers have seen.", raise: "New sellers get seen faster.", unit: "cards" },
   EXPLORATION_STAGE_4: { label: "Trial spots per block (stage 4+)", help: "Trial spots in each block from stage 4.", raise: "New sellers get seen faster.", unit: "cards" },
+  WILDCARD_PER_BLOCK: {
+    label: "Wildcards per block",
+    help: "Spots in each block of {BLOCK_SIZE} for a surprise: a good listing from further down, often from a category the buyer hasn't seen yet. Each buyer gets their own pick. 0 turns it off.",
+    raise: "More variety and more sellers seen. Fewer top-scored cards near the top.",
+    unit: "cards",
+  },
+  WILDCARD_SLOT_POSITION: {
+    label: "Wildcard spot",
+    help: "Which card in each block the wildcard takes. 1 is the first card. It moves along if a paid or trial spot is there.",
+    unit: "position",
+  },
+  WILDCARD_MIN_STAGE: {
+    label: "Wildcards start from stage",
+    help: "Wildcards appear from this stage. They need more than {BLOCK_SIZE} listings to pick from. Use 7 to keep them off.",
+    unit: "stage",
+  },
   BLOCK_SIZE: {
     label: "Cards per block",
     help: "Home is built in blocks of this many cards. Seller limits, the type mix, trial spots and paid spots repeat in every block.",
@@ -295,7 +311,17 @@ export const KNOB_GROUPS: Array<{ title: string; description: string; keys: stri
   {
     title: "Layout of Home",
     description: "Rules that keep Home varied and fair.",
-    keys: ["BLOCK_SIZE", "SELLER_CAP_PER_BLOCK", "MAX_SAME_TYPE_RUN", "MAX_SAME_SUBCATEGORY_RUN", "PAID_SLOT_POSITION", "SPONSORED_SLOT_POSITION"],
+    keys: [
+      "BLOCK_SIZE",
+      "SELLER_CAP_PER_BLOCK",
+      "MAX_SAME_TYPE_RUN",
+      "MAX_SAME_SUBCATEGORY_RUN",
+      "PAID_SLOT_POSITION",
+      "SPONSORED_SLOT_POSITION",
+      "WILDCARD_PER_BLOCK",
+      "WILDCARD_SLOT_POSITION",
+      "WILDCARD_MIN_STAGE",
+    ],
   },
   {
     title: "Repeats and refresh",
