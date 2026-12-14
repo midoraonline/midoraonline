@@ -21,7 +21,7 @@ const DEBOUNCE_MS = 500;
 const VIEWS = [
   { value: "draft", label: "With changes" },
   { value: "compare", label: "Side by side" },
-  { value: "live", label: "Live now" },
+  { value: "live", label: "Current Home" },
 ] as const;
 type View = (typeof VIEWS)[number]["value"];
 const AREAS = [{ value: ALL_UGANDA, label: "All Uganda" }, ...BROWSE_AREAS];
@@ -180,12 +180,12 @@ export default function FeedPreviewClient() {
               <Column title="With changes" hint={laneLine(pages, (r) => r.draft)}>
                 <PreviewGrid items={draftCards} scores={draftScores} changes={changes} compact />
               </Column>
-              <Column title="Live now" hint={laneLine(pages, (r) => r.current)}>
+              <Column title="Current Home (saved settings)" hint={laneLine(pages, (r) => r.current)}>
                 <PreviewGrid items={liveCards} scores={liveScores} compact />
               </Column>
             </div>
           ) : (
-            <Column title={view === "draft" ? "With changes" : "Live now"} hint={laneLine(pages, (r) => (view === "draft" ? r.draft : r.current))}>
+            <Column title={view === "draft" ? "With changes" : "Current Home (saved settings)"} hint={laneLine(pages, (r) => (view === "draft" ? r.draft : r.current))}>
               <PreviewGrid items={view === "draft" ? draftCards : liveCards} scores={view === "draft" ? draftScores : liveScores} changes={view === "draft" ? changes : undefined} />
             </Column>
           )}

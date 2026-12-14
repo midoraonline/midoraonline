@@ -10,7 +10,7 @@ import { NOINDEX } from "@/lib/seo/site";
 export const metadata: Metadata = { robots: NOINDEX };
 
 const NAV: DashboardNavItem[] = [
-  { href: "/admin", label: "Overview", icon: <IconChart />, exact: true },
+  { href: "/admin", label: "Overview", icon: <IconGrid />, exact: true },
   { href: "/admin/insights", label: "Insights", icon: <IconChart /> },
   { href: "/admin/verifications", label: "Verifications", icon: <IconShield /> },
   { href: "/admin/users", label: "Users", icon: <IconUsers /> },
@@ -19,17 +19,17 @@ const NAV: DashboardNavItem[] = [
   { href: "/admin/listings", label: "Listings", icon: <IconPackage /> },
   { href: "/admin/comments", label: "Comments", icon: <IconMessage /> },
   { href: "/admin/feed-config", label: "Feed tuning", icon: <IconTune /> },
-  { href: "/admin/seo", label: "Search insights", icon: <IconChart /> },
-  { href: "/admin/categories", label: "Categories", icon: <IconStore /> },
+  { href: "/admin/seo", label: "Search insights", icon: <IconSearch /> },
+  { href: "/admin/categories", label: "Categories", icon: <IconTag /> },
 ];
 
 const SECONDARY: DashboardNavItem[] = [
   { href: "/admin/chat", label: "Chat", icon: <IconChat /> },
   { href: "/admin/plans", label: "Plans", icon: <IconReceipt /> },
-  { href: "/admin/boosts", label: "Boosts", icon: <IconTune /> },
-  { href: "/admin/subscriptions", label: "Subscriptions", icon: <IconReceipt /> },
+  { href: "/admin/boosts", label: "Boosts", icon: <IconZap /> },
+  { href: "/admin/subscriptions", label: "Subscriptions", icon: <IconCard /> },
   { href: "/admin/feedback", label: "Feedback", icon: <IconFeedback /> },
-  { href: "/admin/features", label: "Features", icon: <IconTune /> },
+  { href: "/admin/features", label: "Features", icon: <IconToggle /> },
   { href: "/admin/telemetry", label: "API health", icon: <IconPulse /> },
   { href: "/admin/settings", label: "Settings", icon: <IconSettings /> },
 ];
@@ -56,6 +56,55 @@ function IconChart() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M3 3v18h18" />
       <path d="M7 15l4-4 3 3 5-6" />
+    </svg>
+  );
+}
+function IconGrid() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="3" width="7" height="9" rx="1" />
+      <rect x="14" y="3" width="7" height="5" rx="1" />
+      <rect x="14" y="12" width="7" height="9" rx="1" />
+      <rect x="3" y="16" width="7" height="5" rx="1" />
+    </svg>
+  );
+}
+function IconSearch() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+function IconTag() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" />
+      <circle cx="7.5" cy="7.5" r="1.5" />
+    </svg>
+  );
+}
+function IconZap() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+    </svg>
+  );
+}
+function IconToggle() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="2" y="7" width="20" height="10" rx="5" />
+      <circle cx="16" cy="12" r="2.5" />
+    </svg>
+  );
+}
+function IconCard() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M2 10h20M6 15h4" />
     </svg>
   );
 }

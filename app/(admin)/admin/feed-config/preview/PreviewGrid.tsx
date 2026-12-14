@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Sparkles } from "lucide-react";
 import ProductCard, { productCardSlotClass } from "@/components/productcard";
 import type { ProductCardData } from "@/components/productcard";
 import type { FeedPreviewResponse, FeedPreviewSide } from "@/lib/api/admin";
+import ScoreBlock from "./ScoreBlock";
 
 export type PreviewScores = FeedPreviewSide["scores"];
 
@@ -12,6 +13,7 @@ export type PreviewCard = { card: ProductCardData; position: number };
 
 const MODE_LABEL: Record<string, string> = {
   exploration: "Discovery slot",
+  wildcard: "Wildcard",
   boosted: "Boosted",
   sponsored: "Sponsored",
 };
@@ -59,18 +61,16 @@ export default function PreviewGrid({
       {items.map(({ card, position }) => {
         const info = scores[card.id];
         const mode = card.placement && card.placement !== "organic" ? card.placement : info?.mode;
-        const parts = info ? Object.entries(info.parts).map(([k, v]) => `${k} ${v}`).join(" · ") : "";
         return (
           <li key={card.id} className={productCardSlotClass(card)}>
-            <div
-              className="mb-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] tabular-nums text-foreground-muted"
-              title={info?.score !== null && info?.score !== undefined ? `Score ${info.score}${parts ? ` (${parts})` : ""}` : undefined}
-            >
+            <div className="mb-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] tabular-nums text-foreground-muted">
               <span className="font-semibold text-foreground">#{position}</span>
               <Change move={changes?.[card.id]} />
               <span>{TYPE_LABEL[card.item_type ?? "product"] ?? "Product"}</span>
               {mode && MODE_LABEL[mode] ? <span className="rounded bg-warning-subtle px-1 text-warning">{MODE_LABEL[mode]}</span> : null}
-              {info?.score !== null && info?.score !== undefined ? <span className="ml-auto">Score {Math.round(info.score)}</span> : null}
+            </div>
+            <div className="mb-1.5">
+              <ScoreBlock info={info} mode={mode} />
             </div>
             <ProductCard product={card} layout="vertical" trackImpressions={false} />
           </li>

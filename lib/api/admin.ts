@@ -372,7 +372,28 @@ export type AdminConversation = {
   created_at: string;
   buyer?: { full_name?: string; email?: string } | null;
   seller?: { full_name?: string; email?: string } | null;
+  shop_name?: string | null;
+  message_count?: number;
 };
+
+export type AdminChatMessage = { id: string; sender_id: string; content: string; read_at?: string | null; created_at: string };
+
+type ChatPerson = { id: string; full_name?: string | null; email?: string | null } | null;
+
+export type AdminConversationDetail = {
+  conversation: AdminConversation & {
+    buyer?: ChatPerson;
+    seller?: ChatPerson;
+    shop?: { id: string; name: string; slug: string | null } | null;
+    product?: { id: string; title: string } | null;
+  };
+  messages: AdminChatMessage[];
+};
+
+/** Opens one chat read-only. The API records every view in the admin audit log. */
+export function adminGetConversation(id: string) {
+  return apiFetch<AdminConversationDetail>(`/api/v1/admin/chat/conversations/${encodeURIComponent(id)}`);
+}
 
 export function adminListConversations(params: { limit?: number } = {}) {
   const qs = new URLSearchParams();
@@ -517,7 +538,18 @@ export type FeedPreviewSide = {
   has_more: boolean;
   lanes_on_page: Record<FeedPreviewLane, number>;
   available: Partial<Record<FeedPreviewLane, number>>;
-  scores: Record<string, { score: number | null; parts: Record<string, number>; mode: string | null }>;
+  /** `score` is what Home ordered by (area blended in); `base` is the listing score, the sum of `parts` (penalty is negative). */
+  scores: Record<
+    string,
+    {
+      score: number | null;
+      base: number | null;
+      parts: Record<string, number>;
+      mode: string | null;
+      reason: string | null;
+      area: { weight: number; fit: number; ring: string | null } | null;
+    }
+  >;
   cards: HomeFeedProduct[];
 };
 
