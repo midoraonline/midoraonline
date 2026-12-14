@@ -2,6 +2,7 @@
 
 import AdminBoostButton from "@/components/admin/AdminBoostButton";
 import AdminBoostStatus from "@/components/admin/AdminBoostStatus";
+import ModerationNote from "@/components/admin/ModerationNote";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -124,7 +125,7 @@ export default function AdminShopsClient({ initialShops }: { initialShops: Admin
       toast.success(
         next
           ? `${shop.name} is now active. Buyers can see it.`
-          : `${shop.name} is now inactive. Buyers can't see it.`,
+          : `${shop.name} is taken down. Buyers can't see it, and it stays off until you turn it on.`,
       );
     } catch (err) {
       setShops((s) =>
@@ -313,6 +314,7 @@ export default function AdminShopsClient({ initialShops }: { initialShops: Admin
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
+                  <ModerationNote status={s.moderation_status} reason={s.moderation_reason} suspended={Boolean(s.suspended_at) && !active} />
                   <AdminBoostStatus shopId={s.id} className="mt-1" />
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
