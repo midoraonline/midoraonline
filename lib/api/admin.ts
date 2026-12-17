@@ -17,6 +17,11 @@ export type AdminShop = {
   id: string;
   slug: string;
   name: string;
+  moderation_status?: "pending" | "approved" | "needs_review" | "rejected" | null;
+  moderation_reason?: string | null;
+  moderated_at?: string | null;
+  /** Set when an admin took the shop down; automatic checks never re-open it. */
+  suspended_at?: string | null;
   description?: string | null;
   logo_url?: string | null;
   shop_type?: string | null;
@@ -427,14 +432,17 @@ export type AdminListingProduct = {
   shop_slug?: string | null;
   owner_id?: string | null;
   reports_count: number;
+  /** Newest automatic or admin check of this listing. */
+  moderation?: { status: string; reason: string | null; stage: string | null; decided_at: string | null } | null;
   reviewed_by?: string | null;
   reviewed_at?: string | null;
   review_notes?: string | null;
 };
 
-export function listAdminListings(params: { status?: string; limit?: number; page?: number } = {}) {
+export function listAdminListings(params: { status?: string; limit?: number; page?: number; search?: string } = {}) {
   const qs = new URLSearchParams();
   if (params.status) qs.set("status", params.status);
+  if (params.search) qs.set("search", params.search);
   if (params.limit) qs.set("limit", String(params.limit));
   if (params.page) qs.set("page", String(params.page));
   return apiFetch<{

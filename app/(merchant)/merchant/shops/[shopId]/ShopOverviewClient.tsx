@@ -66,17 +66,17 @@ export default function ShopOverviewClient({
 
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
-  const badges = verification?.badges ?? [];
-  const unverified =
-    verification && (!badges.includes("business_verified") || !badges.includes("identity_verified"));
+  // Only the ID step is nudged; business and professional badges stay optional extras.
+  const idStatus = verification?.badges?.includes("identity_verified") ? "verified" : verification?.stage2_status ?? "unverified";
+  const unverified = verification && idStatus !== "verified" && idStatus !== "pending";
 
   return (
     <div>
       {unverified ? (
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface shadow-xs px-4 py-3">
-          <p className="text-sm text-muted">Verification isn&apos;t finished. Verified shops get a badge that helps buyers trust them.</p>
+          <p className="text-sm text-muted">Verify your ID to get the ID verified badge. It helps buyers trust your shop.</p>
           <Link href={`/merchant/shops/${shopId}/verification`} className={BTN_SECONDARY}>
-            Continue verification
+            {idStatus === "submitted" ? "Send ID for review" : idStatus === "rejected" ? "Fix ID details" : "Verify your ID"}
           </Link>
         </div>
       ) : null}
@@ -104,7 +104,7 @@ export default function ShopOverviewClient({
         }
       >
         {products.length === 0 ? (
-          <EmptyState message="No listings in this shop yet. Post one to show it on your shop page." />
+          <EmptyState agent="empty" message="No listings in this shop yet. Post one to show it on your shop page." />
         ) : (
           <ul className={LIST}>
             {products.slice(0, 6).map((p) => (

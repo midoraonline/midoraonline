@@ -72,7 +72,7 @@ function ShopTabsSkeleton() {
 
 export default function ShopDetailLoading() {
   return (
-    <SkeletonRegion label="Loading shop">
+    <SkeletonRegion label="Loading shop" agent="shop">
       <ShopHeroSkeleton />
       <ShopTabsSkeleton />
 

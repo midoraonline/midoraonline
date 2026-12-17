@@ -39,7 +39,7 @@ export default function MerchantConversationsClient({ initialConversations }: Pr
         description={`${fmt(sellerConvs.length)} ${sellerConvs.length === 1 ? "conversation" : "conversations"} with buyers, ${fmt(unread)} unread.`}
       />
       {sellerConvs.length === 0 ? (
-        <EmptyState message="No messages from buyers yet. Buyers can message you from your listing pages." />
+        <EmptyState agent="empty" message="No messages from buyers yet. Buyers can message you from your listing pages." />
       ) : (
         <ul className={LIST}>
           {sellerConvs.map((c) => (

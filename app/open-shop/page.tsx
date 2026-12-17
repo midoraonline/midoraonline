@@ -1,10 +1,13 @@
 "use client";
 
+import { MidoraAgent } from "@/components/agent/MidoraAgent";
+import { AgentState } from "@/components/agent/AgentState";
+import ShopCreationReminder from "@/components/agent/ShopCreationReminder";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { leaveFlow, useUrlStep } from "@/lib/hooks/useUrlStep";
-import { Loader2, PenLine, Sparkles } from "lucide-react";
+import { PenLine, Sparkles } from "lucide-react";
 
 import StandaloneShell from "@/components/StandaloneShell";
 import CreateShopConcierge from "@/components/createShopConcierge";
@@ -75,8 +78,8 @@ function OpenShopFlow() {
     return (
       <StandaloneShell eyebrow="Open a shop">
         <div className="grid min-h-[calc(100dvh-64px)] place-items-center p-6">
-          <div className="flex flex-col items-center gap-3 text-muted">
-            <div className="dm-skeleton h-5 w-48 rounded-lg" />
+          <div className="flex flex-col items-center gap-1 text-muted" role="status">
+            <MidoraAgent pose="waving" className="size-32" />
             <p className="text-sm font-medium">Loading…</p>
           </div>
         </div>
@@ -92,17 +95,20 @@ function OpenShopFlow() {
         <div className="grid min-h-[calc(100dvh-64px)] place-items-center p-6">
           <div className="flex flex-col items-center gap-3 text-center text-muted">
             {verificationError ? (
-              <>
-                <p className="text-sm" role="alert">{verificationError}</p>
-                <button type="button" onClick={() => setAttempt((n) => n + 1)} className={BTN_SECONDARY}>
-                  Try again
-                </button>
-              </>
+              <AgentState
+                kind="error"
+                message={verificationError}
+                action={
+                  <button type="button" onClick={() => setAttempt((n) => n + 1)} className={BTN_SECONDARY}>
+                    Try again
+                  </button>
+                }
+              />
             ) : (
-              <>
-                <Loader2 className="size-5 animate-spin" aria-hidden />
+              <div role="status" className="flex flex-col items-center gap-1">
+                <MidoraAgent pose="security-shield" className="size-32" />
                 <p className="text-sm font-medium">Checking your account…</p>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -192,6 +198,7 @@ function ChooseStart({ onPick, onBack }: { onPick: (m: CreationMode) => void; on
       wide
       plain
     >
+      <ShopCreationReminder kind="review" className="mb-4" />
       <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 sm:gap-4">
         {options.map((o) => {
           const primary = o.mode === "quick";
@@ -231,6 +238,10 @@ function ChooseStart({ onPick, onBack }: { onPick: (m: CreationMode) => void; on
 function CreatedSuccess({ shop, onCreateAnother }: { shop: apiShops.Shop; onCreateAnother: () => void }) {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <MidoraAgent
+        pose={shop.is_active === false ? "checklist" : "celebrating"}
+        className="mb-2 size-36 sm:size-44"
+      />
       <p className="text-sm text-muted">
         {shop.is_active === false ? "We're reviewing your shop" : "Your shop is live!"}
       </p>

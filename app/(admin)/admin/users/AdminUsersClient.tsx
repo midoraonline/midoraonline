@@ -4,10 +4,11 @@ import AdminBoostButton from "@/components/admin/AdminBoostButton";
 import AdminBoostStatus from "@/components/admin/AdminBoostStatus";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { Loader2, Search, Users, X } from "lucide-react";
+import { Loader2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
+import SearchField, { useDebounced } from "@/components/dashboard/SearchField";
 import {
   Badge,
   BTN_SECONDARY,
@@ -70,15 +71,6 @@ const STATUS_TONE: Record<AdminUserStatus, StatusTone> = {
   deleted: "neutral",
 };
 
-function useDebounced<T>(value: T, ms = 300) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const id = window.setTimeout(() => setV(value), ms);
-    return () => window.clearTimeout(id);
-  }, [value, ms]);
-  return v;
-}
-
 function errText(err: unknown, fallback: string) {
   return apiErrorMessage(err, fallback);
 }
@@ -108,25 +100,16 @@ export default function AdminUsersClient() {
     <div>
       <PageHeader title="Users" description="Find accounts, check verification, change roles, and suspend or delete users." />
       <FilterBar>
-        <div className="flex min-w-0 flex-col gap-1.5 sm:w-72">
-          <label htmlFor="user-search" className="text-xs font-semibold text-foreground">
-            Search users
-          </label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <input
-              id="user-search"
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Name, email or phone"
-              className="h-10 w-full rounded-lg border border-border-input bg-surface pl-9 pr-3 text-sm text-foreground shadow-xs focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/25"
-            />
-          </div>
-        </div>
+        <SearchField
+          id="user-search"
+          label="Search users"
+          value={search}
+          onChange={(v) => {
+            setSearch(v);
+            setPage(1);
+          }}
+          placeholder="Name, email or phone"
+        />
         <Select label="Role" value={role} onChange={filter(setRole)} options={ROLE_OPTIONS} />
         <Select label="Verified" value={verified} onChange={filter(setVerified)} options={VERIFIED_OPTIONS} />
         <Select label="Status" value={status} onChange={filter(setStatus)} options={STATUS_OPTIONS} />

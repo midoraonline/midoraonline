@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
-import { Loader2, Mail, X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
+import { MidoraAgent } from "@/components/agent/MidoraAgent";
 import { settingsHref } from "@/lib/settingsHref";
 
 import { apiAuth, apiShops } from "@/lib/api";
 import { useAppSession } from "@/lib/state";
 import { usePublicSettings } from "@/lib/hooks/usePlatformAnalytics";
+import { identityStep } from "@/lib/shop/shopStatus";
 
 type Step = { key: string; label: string; done: boolean; href?: string };
 
@@ -66,29 +68,22 @@ export default function VerifyReminder() {
     if (settings.flags.phone_verification_required) {
       steps.push({ key: "phone", label: "Verify your phone number", done: !!user.phone_verified, href: settingsLink });
     }
-    const firstShop = shops?.[0];
-    const identityDone = !!shops?.some((s) => s.trust_badges?.includes("identity_verified"));
-    steps.push({
-      key: "identity",
-      label: "Verify your identity",
-      done: identityDone,
-      href: firstShop ? `/merchant/shops/${firstShop.id}/verification` : "/merchant/shops",
-    });
+    // Same rules as the shop verification page: nothing to do once the ID is verified or in review.
+    const id = shops ? identityStep(shops) : null;
+    if (id) steps.push({ key: "identity", label: id.label, done: false, href: id.href });
   }
   const pending = steps.filter((s) => !s.done);
   if (pending.length === 0) return null;
-  // Merchant identity status loads async; don't flash a reminder that only lists identity.
-  if (isMerchant && shops === undefined && pending.every((s) => s.key === "identity")) return null;
 
   return (
     <div
       role="status"
       className="mb-4 flex flex-col gap-3 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm sm:flex-row sm:items-center"
     >
-      <Mail className="hidden size-5 shrink-0 text-accent sm:block" aria-hidden />
+      <MidoraAgent pose="security-shield" className="hidden size-16 shrink-0 sm:block" />
       <div className="min-w-0 flex-1">
         <p className="font-medium text-foreground">
-          {isMerchant ? "Finish verifying so buyers can trust your shop" : "Verify your email to keep your account safe"}
+          {isMerchant ? "Verify your details so buyers can trust your shop" : "Verify your email to keep your account safe"}
         </p>
         <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
           {pending.map((s) =>

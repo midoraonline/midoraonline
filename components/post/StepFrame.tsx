@@ -1,5 +1,6 @@
 "use client";
 
+import { AgentNotice } from "@/components/agent/AgentState";
 import { ArrowLeft, Check } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -164,9 +165,7 @@ export function FormField({
 
 export function FormError({ children }: { children: ReactNode }) {
   return (
-    <p className="text-sm text-[color:var(--error)]" role="alert">
-      {children}
-    </p>
+    <AgentNotice tone="error">{children}</AgentNotice>
   );
 }
 

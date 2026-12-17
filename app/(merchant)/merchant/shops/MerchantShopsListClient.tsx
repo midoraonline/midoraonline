@@ -104,6 +104,7 @@ export default function MerchantShopsListClient({ initialShops }: { initialShops
 
       {shops.length === 0 ? (
         <EmptyState
+          agent="onboard"
           message="You don't have a shop yet. Open one to get a shop page for your listings."
           action={
             <Link href="/open-shop" className={BTN_PRIMARY}>
@@ -112,7 +113,7 @@ export default function MerchantShopsListClient({ initialShops }: { initialShops
           }
         />
       ) : filtered.length === 0 ? (
-        <EmptyState message="No shops match this filter. Try another tab or search." />
+        <EmptyState agent="noResults" message="No shops match this filter. Try another tab or search." />
       ) : (
         <ul className={LIST}>
           {filtered.map((s) => (

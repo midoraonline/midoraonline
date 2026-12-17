@@ -8,6 +8,7 @@
  */
 
 import type { ReactNode } from "react";
+import AgentLoader, { type LoaderKind } from "@/components/agent/AgentLoader";
 
 type SkeletonProps = {
   className?: string;
@@ -38,6 +39,8 @@ type SkeletonRegionProps = {
   label?: string;
   children: ReactNode;
   className?: string;
+  /** Show the Midora agent working in the top-right corner (overlays the shimmer, no layout shift). */
+  agent?: LoaderKind;
 };
 
 /** Wraps skeleton content with aria-busy + screen-reader status. */
@@ -45,10 +48,12 @@ export function SkeletonRegion({
   label = "Loading…",
   children,
   className = "",
+  agent,
 }: SkeletonRegionProps) {
   return (
-    <div aria-busy="true" aria-label={label} role="status" className={className}>
+    <div aria-busy="true" aria-label={label} role="status" className={`${agent ? "relative " : ""}${className}`}>
       <span className="sr-only">{label}</span>
+      {agent ? <AgentLoader kind={agent} size="sm" className="pointer-events-none absolute right-0 top-0 z-10" /> : null}
       {children}
     </div>
   );

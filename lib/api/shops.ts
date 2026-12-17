@@ -3,6 +3,8 @@ import type { Product } from "./products";
 import type { ShopAvailability } from "@/lib/shopHours";
 import { realShops } from "@/lib/shop/realShops";
 
+export type ShopLiveState = "live" | "checking" | "needs_changes" | "taken_down";
+
 export type ShopType = "product" | "service" | "both";
 
 export type Contact = {
@@ -70,6 +72,10 @@ export type Shop = {
   viewer_following?: boolean | null;
   viewer_liked_shop?: boolean | null;
   trust_badges?: string[];
+  /** Owner list only (`/shops/me`). */
+  live_state?: ShopLiveState;
+  /** Owner list only: the ID step (stage 2) of verification. */
+  identity_status?: VerificationStatus;
   created_at?: string | null;
   /** Hidden seller profile. Not a public storefront. */
   is_personal?: boolean | null;

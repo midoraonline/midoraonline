@@ -2,6 +2,8 @@
 
 import AdminBoostButton from "@/components/admin/AdminBoostButton";
 import AdminBoostStatus from "@/components/admin/AdminBoostStatus";
+import ModerationNote from "@/components/admin/ModerationNote";
+import SearchField, { useDebounced } from "@/components/dashboard/SearchField";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiAdmin } from "@/lib/api";
@@ -11,6 +13,7 @@ import {
   BTN_SECONDARY,
   BTN_TEXT,
   EmptyState,
+  FilterBar,
   LIST,
   PageHeader,
   Pagination,
@@ -43,20 +46,23 @@ export default function AdminListingsClient({ initialItems, initialTotalPages }:
   const [totalPages, setTotalPages] = useState(initialTotalPages);
   const [rejectConfirm, setRejectConfirm] = useState<string | null>(null);
   const [notesMap, setNotesMap] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
+  const q = useDebounced(search.trim());
 
   const PER_PAGE = 20;
 
   const load = useCallback(async () => {
     try {
-      const qs: { limit?: number; status?: string; page?: number } = { limit: PER_PAGE, page };
+      const qs: { limit?: number; status?: string; page?: number; search?: string } = { limit: PER_PAGE, page };
       if (filter !== "all") qs.status = filter;
+      if (q) qs.search = q;
       const res = await apiAdmin.listAdminListings(qs);
       setListings(res.items);
       setTotalPages(res.total_pages);
     } catch {
       setListings([]);
     }
-  }, [filter, page]);
+  }, [filter, page, q]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -93,9 +99,30 @@ export default function AdminListingsClient({ initialItems, initialTotalPages }:
           setPage(1);
         }}
       />
+      <FilterBar>
+        <SearchField
+          id="listing-search"
+          label="Search listings"
+          value={search}
+          onChange={(v) => {
+            setSearch(v);
+            setPage(1);
+          }}
+          placeholder="Title, shop, category or listing ID"
+          className="sm:w-96"
+        />
+      </FilterBar>
 
       {listings.length === 0 ? (
-        <EmptyState message={filter === "pending_review" ? "No listings waiting for review." : "No listings here yet."} />
+        <EmptyState
+          message={
+            q
+              ? `No ${filter === "all" ? "" : `${FILTER_LABELS[filter].toLowerCase()} `}listings match “${q}”. Try a shorter word or check the All tab.`
+              : filter === "pending_review"
+                ? "No listings waiting for review."
+                : "No listings here yet."
+          }
+        />
       ) : (
         <>
           <ul className={LIST}>
@@ -122,6 +149,7 @@ export default function AdminListingsClient({ initialItems, initialTotalPages }:
                         {listing.reports_count ? ` · ${fmt(listing.reports_count)} report${listing.reports_count === 1 ? "" : "s"}` : ""} ·{" "}
                         <span title={new Date(listing.created_at).toLocaleString()}>{relativeTime(listing.created_at)}</span>
                       </p>
+                      <ModerationNote status={listing.moderation?.status} reason={listing.moderation?.reason} stage={listing.moderation?.stage} />
                       <AdminBoostStatus listingId={listing.id} className="mt-1" />
                       {listing.review_notes ? (
                         <p className="mt-1 text-xs text-muted">Review note: {listing.review_notes}</p>

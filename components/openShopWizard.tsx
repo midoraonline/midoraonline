@@ -11,6 +11,7 @@ import { SingleImageField } from "@/components/upload/SingleImageField";
 import { discardUploads } from "@/lib/uploads/discard";
 import LocationInput from "@/components/LocationInput";
 import PhoneNumberInput from "@/components/PhoneNumberInput";
+import ShopCreationReminder from "@/components/agent/ShopCreationReminder";
 import StepFrame, { ActionBar, FormError, FormField, INPUT, TEXTAREA } from "@/components/post/StepFrame";
 import { BTN_OUTLINE_ACCENT_LG, BTN_PRIMARY_LG, BTN_SECONDARY_LG } from "@/components/dashboard/ui";
 import { useAppSession } from "@/lib/state";
@@ -308,11 +309,13 @@ export default function OpenShopWizard({
           <Field label="WhatsApp number" optional hint="Buyers can call or WhatsApp you on this number.">
             <PhoneNumberInput value={whatsappNumber} onChange={setWhatsappNumber} placeholder="772 123 456" />
           </Field>
+          <ShopCreationReminder kind="contacts" />
         </>
       ) : null}
 
       {step === 2 ? (
         <>
+          <ShopCreationReminder kind="photos" />
           <Field label="Logo" optional>
             <SingleImageField
               endpoint="shopLogo"
@@ -348,6 +351,8 @@ export default function OpenShopWizard({
           <ReviewRow label="Hours" value={hoursSummary(hours)} onChange={() => setStep(3)} />
         </dl>
       ) : null}
+
+      {step === 4 ? <ShopCreationReminder kind="final" /> : null}
 
       {error ? <FormError>{error}</FormError> : null}
 

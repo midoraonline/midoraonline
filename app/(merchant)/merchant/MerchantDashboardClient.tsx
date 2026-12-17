@@ -9,6 +9,7 @@ import { usePlatformAnalytics } from "@/lib/hooks/usePlatformAnalytics";
 import type { MerchantAnalytics, MerchantStats, Shop } from "@/lib/api/shops";
 import { useRealtimeTable } from "@/lib/realtime/hooks";
 import { useAppSession } from "@/lib/state";
+import { shopLiveStatus } from "@/lib/shop/shopStatus";
 import { ActivityChart, ActivityHeadline, PERIODS, type Period } from "@/components/dashboard/ListingActivity";
 import { platformActionMessage } from "@/lib/platformMessages";
 import {
@@ -96,8 +97,8 @@ export default function MerchantDashboardClient({ initialShops, initialStats }: 
   useEffect(() => { void load(); }, [load]);
   useRealtimeTable({ table: "shops", channel: "merchant-shops-overview" }, () => { void load(); });
 
-  const active = shops.filter((s) => s.is_active);
-  const pending = shops.filter((s) => !s.is_active);
+  const active = shops.filter((s) => shopLiveStatus(s).state === "live");
+  const pending = shops.filter((s) => shopLiveStatus(s).state !== "live");
   const analyticsOff = analyticsEndpointOff || (platformAnalytics.ready && !platformAnalytics.enabled);
 
   return (
@@ -132,15 +133,21 @@ export default function MerchantDashboardClient({ initialShops, initialStats }: 
       {pending.length > 0 ? (
         <Section title="Needs attention" description="These shops aren't live yet.">
           <ul className={LIST}>
-            {pending.map((s) => (
-              <li key={s.id}>
-                <Link href={`/merchant/shops/${s.id}/verification`} className={ROW}>
-                  <RowThumb src={s.logo_url} label={s.name} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{s.name}</span>
-                  <StatusDot tone="warn">Pending review</StatusDot>
-                </Link>
-              </li>
-            ))}
+            {pending.map((s) => {
+              const status = shopLiveStatus(s);
+              return (
+                <li key={s.id}>
+                  <Link href={status.state === "needs_changes" ? `/merchant/shops/${s.id}/settings` : `/merchant/shops/${s.id}`} className={ROW}>
+                    <RowThumb src={s.logo_url} label={s.name} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{s.name}</span>
+                      {status.hint ? <span className="block text-xs text-muted">{status.hint}</span> : null}
+                    </span>
+                    <StatusDot tone={status.tone}>{status.label}</StatusDot>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </Section>
       ) : null}
@@ -242,6 +249,7 @@ export default function MerchantDashboardClient({ initialShops, initialStats }: 
       >
         {shops.length === 0 ? (
           <EmptyState
+            agent="onboard"
             message="No shop yet. You can still post listings without one."
             action={
               <Link href="/post-item" className={BTN_SECONDARY}>
@@ -261,7 +269,7 @@ export default function MerchantDashboardClient({ initialShops, initialStats }: 
                       {fmt(s.view_count)} views · {fmt(s.follower_count)} followers
                     </span>
                   </span>
-                  <StatusDot tone={s.is_active ? "ok" : "warn"}>{s.is_active ? "Live" : "Pending"}</StatusDot>
+                  <StatusDot tone={shopLiveStatus(s).tone}>{shopLiveStatus(s).label}</StatusDot>
                 </Link>
               </li>
             ))}

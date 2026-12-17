@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { PiSignInFill, PiSparkleFill, PiXBold } from "react-icons/pi";
+import { PiSignInFill, PiXBold } from "react-icons/pi";
+import { MidoraAgent } from "@/components/agent/MidoraAgent";
 
 type Props = {
   variant: "signed-in" | "unsigned";
@@ -47,9 +48,7 @@ export default function HomeOnboardingBanner({ variant, onDismiss }: Props) {
   return (
     <div className="mb-6 flex animate-fadeIn flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-surface-subtle p-4 shadow-sm sm:flex-row sm:items-center">
       <div className="flex items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
-          <PiSparkleFill className="size-5" aria-hidden />
-        </span>
+        <MidoraAgent pose="waving" className="-my-3 size-16 shrink-0" />
         <div>
           <h4 className="text-sm font-bold text-foreground">Welcome to Midora</h4>
           <p className="mt-0.5 text-xs text-muted">

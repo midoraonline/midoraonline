@@ -67,6 +67,7 @@ export default function CustomerSavedClient({ initialFollowed, initialLiked }: P
       />
       {activeList.length === 0 ? (
         <EmptyState
+          agent="empty"
           message={tab === "followed" ? "You aren't following any shops yet. Follow a shop to see it here." : "You haven't liked any shops yet. Like a shop to see it here."}
           action={
             <Link href="/shops" className={BTN_SECONDARY}>

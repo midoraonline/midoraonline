@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ShopCard from "@/components/shopcard";
+import { AgentState } from "@/components/agent/AgentState";
 import ShopFilterBar, {
   DEFAULT_SHOP_FILTERS,
   applyShopFilters,
@@ -249,18 +250,24 @@ export default function ShopListRealtime({
   if (activeShops.length === 0) {
     return (
       <div className="dm-card p-6 sm:p-8">
-        <p className="text-sm font-medium text-foreground">No shops to show yet.</p>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          Shops show here once Midora approves them. If you have a shop, check your{" "}
-          <Link href="/merchant" className="font-semibold text-foreground underline-offset-2 hover:underline">
-            merchant dashboard
-          </Link>{" "}
-          to see its status, or{" "}
-          <Link href="/merchant/new" className="font-semibold text-foreground underline-offset-2 hover:underline">
-            open a new one
-          </Link>
-          .
-        </p>
+        <AgentState
+          kind="onboard"
+          layout="row"
+          title="No shops to show yet."
+          message={
+            <>
+              Shops show here once Midora approves them. If you have a shop, check your{" "}
+              <Link href="/merchant" className="font-semibold text-foreground underline-offset-2 hover:underline">
+                merchant dashboard
+              </Link>{" "}
+              to see its status, or{" "}
+              <Link href="/merchant/new" className="font-semibold text-foreground underline-offset-2 hover:underline">
+                open a new one
+              </Link>
+              .
+            </>
+          }
+        />
       </div>
     );
   }
@@ -270,7 +277,7 @@ export default function ShopListRealtime({
       <div className="space-y-3">
         {toolbar}
       <div className="dm-card p-6 sm:p-8">
-        <p className="text-sm text-muted">No shops match your search. Try another word or clear the filters.</p>
+        <AgentState kind="noResults" size="sm" message="No shops match your search. Try another word or clear the filters." />
         {hasMore ? (
           <button
             type="button"

@@ -1,4 +1,5 @@
 import { PageSkeleton } from "@/components/dashboard/ui";
+import AgentLoader from "@/components/agent/AgentLoader";
 
 /**
  * Route-level skeletons. They render inside DashboardShell (the navbar and
@@ -14,7 +15,8 @@ export function ListSkeleton({ label, stats = false, rows = 6 }: { label: string
 /** Settings pages: tab strip, then panels of left-heading / right-control rows. */
 export function SettingsSkeleton({ label, rows = 4 }: { label: string; rows?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="animate-pulse space-y-6">
+    <div role="status" aria-busy="true" aria-label={label} className="relative animate-pulse space-y-6">
+      <AgentLoader kind="settings" size="sm" className="pointer-events-none absolute right-0 top-0 z-10" />
       <div className="flex gap-6 border-b border-border pb-2.5">
         {[64, 80, 72, 96].map((w) => (
           <div key={w} className={`h-4 ${BAR}`} style={{ width: w }} />
@@ -41,7 +43,8 @@ export function SettingsSkeleton({ label, rows = 4 }: { label: string; rows?: nu
 /** Card grids: shops, plans. */
 export function CardsSkeleton({ label, cards = 3 }: { label: string; cards?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="animate-pulse">
+    <div role="status" aria-busy="true" aria-label={label} className="relative animate-pulse">
+      <AgentLoader kind="cards" size="sm" className="pointer-events-none absolute right-0 top-0 z-10" />
       <div className="mb-8 space-y-2">
         <div className={`h-4 w-64 max-w-full ${BAR}`} />
       </div>
@@ -62,7 +65,7 @@ export function CardsSkeleton({ label, cards = 3 }: { label: string; cards?: num
 /** Two-pane inbox: thread list + conversation. */
 export function InboxSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="grid animate-pulse gap-4 md:grid-cols-[320px_1fr]">
+    <div role="status" aria-busy="true" aria-label={label} className="relative grid animate-pulse gap-4 md:grid-cols-[320px_1fr]">
       <div className="divide-y divide-border rounded-xl border border-border bg-surface">
         {Array.from({ length: 7 }).map((_, i) => (
           <div key={i} className="flex items-center gap-3 p-3">
@@ -74,7 +77,9 @@ export function InboxSkeleton({ label }: { label: string }) {
           </div>
         ))}
       </div>
-      <div className="hidden min-h-[60dvh] rounded-xl border border-border bg-surface md:block" />
+      <div className="hidden min-h-[60dvh] items-center justify-center rounded-xl border border-border bg-surface md:flex">
+        <AgentLoader kind="inbox" size="lg" />
+      </div>
     </div>
   );
 }
