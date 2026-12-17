@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import LeaveLinks from "@/components/LeaveLinks";
+import { AgentNotice, AgentState, type AgentStateKind } from "@/components/agent/AgentState";
+import AgentLoader, { type LoaderKind } from "@/components/agent/AgentLoader";
 import { useCallback, useSyncExternalStore, type ReactNode } from "react";
 import {
   BarChart3,
@@ -314,12 +316,22 @@ export function EmptyState({
   title,
   action,
   icon: Icon = Inbox,
+  agent,
 }: {
   message: ReactNode;
   title?: ReactNode;
   action?: ReactNode;
   icon?: LucideIcon;
+  /** Swap the icon for the Midora agent in this mood (customer- and merchant-facing screens). */
+  agent?: AgentStateKind;
 }) {
+  if (agent) {
+    return (
+      <div className="rounded-xl border border-dashed border-border bg-surface px-6 py-8">
+        <AgentState kind={agent} size="sm" title={title} message={message} action={action} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-surface px-6 py-10 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-accent/10 text-accent" aria-hidden>
@@ -334,14 +346,19 @@ export function EmptyState({
 
 export function ErrorState({ message, onRetry }: { message: ReactNode; onRetry?: () => void }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-error/20 bg-error-subtle px-4 py-3 text-sm text-error">
-      <span>{message}</span>
-      {onRetry ? (
-        <button type="button" onClick={onRetry} className="text-sm font-medium underline underline-offset-2">
-          Try again
-        </button>
-      ) : null}
-    </div>
+    <AgentNotice
+      tone="error"
+      className="mb-6"
+      action={
+        onRetry ? (
+          <button type="button" onClick={onRetry} className="text-sm font-medium underline underline-offset-2">
+            Try again
+          </button>
+        ) : null
+      }
+    >
+      {message}
+    </AgentNotice>
   );
 }
 
@@ -395,9 +412,10 @@ export function relativeTime(iso?: string | null) {
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
-export function PageSkeleton({ stats = false, rows = 5, label = "Loading" }: { stats?: boolean; rows?: number; label?: string }) {
+export function PageSkeleton({ stats = false, rows = 5, label = "Loading", agent = "list" }: { stats?: boolean; rows?: number; label?: string; agent?: LoaderKind }) {
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="animate-pulse">
+    <div role="status" aria-busy="true" aria-label={label} className="relative animate-pulse">
+      <AgentLoader kind={agent} size="sm" className="pointer-events-none absolute right-0 top-0 z-10" />
       <div className="mb-8 space-y-2">
         <div className="h-6 w-40 rounded-md bg-surface-muted" />
         <div className="h-4 w-64 max-w-full rounded-md bg-surface-muted" />
@@ -424,17 +442,24 @@ export function PageSkeleton({ stats = false, rows = 5, label = "Loading" }: { s
 
 export function PageError({ reset, backHref, backLabel }: { reset: () => void; backHref: string; backLabel: string }) {
   return (
-    <div className="max-w-md py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">This page didn&apos;t load</h1>
-      <p className="mt-1 text-sm text-muted">Check your connection and try again, or go back.</p>
-      <div className="mt-5 flex gap-2">
-        <button type="button" onClick={reset} className={BTN_PRIMARY}>
-          Try again
-        </button>
-        <Link href={backHref} className={BTN_SECONDARY}>
-          {backLabel}
-        </Link>
-      </div>
+    <div className="max-w-xl py-10">
+      <AgentState
+        kind="error"
+        as="h1"
+        layout="row"
+        title={<span className="text-2xl">This page didn&apos;t load</span>}
+        message="Check your connection and try again, or go back."
+        action={
+          <>
+            <button type="button" onClick={reset} className={BTN_PRIMARY}>
+              Try again
+            </button>
+            <Link href={backHref} className={BTN_SECONDARY}>
+              {backLabel}
+            </Link>
+          </>
+        }
+      />
       <LeaveLinks className="mt-4 !justify-start" />
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { AgentNotice } from "@/components/agent/AgentState";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,13 +18,11 @@ function formatPrice(plan: Plan) {
 }
 
 function Notice({ type, message }: { type: "success" | "error" | "info"; message: string }) {
-  const tone =
-    type === "success"
-      ? "border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-      : type === "error"
-        ? "border-rose-500/30 text-rose-700 dark:text-rose-300"
-        : "border-border text-foreground";
-  return <div className={`mb-6 rounded-lg border px-4 py-3 text-sm ${tone}`}>{message}</div>;
+  return (
+    <AgentNotice tone={type} className="mb-6">
+      {message}
+    </AgentNotice>
+  );
 }
 
 function planName(plans: Plan[], tier: string) {
@@ -149,6 +148,7 @@ export default function BillingClient() {
 
       {shops.length === 0 ? (
         <EmptyState
+          agent="onboard"
           message="Open a shop first, then choose a plan for it."
           action={
             <Link href="/open-shop" className={BTN_SECONDARY}>

@@ -1,6 +1,9 @@
 "use client";
 
 import { Toaster } from "sonner";
+import { MidoraAgentAvatar, type AgentExpressionId } from "@/components/agent/MidoraAgent";
+
+const face = (expression: AgentExpressionId) => <MidoraAgentAvatar expression={expression} className="size-full" />;
 
 /**
  * Global toast host — mounted once in the root layout.
@@ -18,6 +21,7 @@ export default function AppToaster() {
       offset={16}
       gap={8}
       visibleToasts={3}
+      icons={{ success: face("happy"), error: face("apologetic"), warning: face("neutral"), info: face("helpful") }}
       toastOptions={{
         unstyled: true,
         classNames: {

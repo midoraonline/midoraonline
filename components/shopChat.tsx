@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, SendHorizontal, Sparkles } from "lucide-react";
+import { Loader2, SendHorizontal } from "lucide-react";
 import { apiChat } from "@/lib/api";
+import { AgentTypingIndicator, MidoraAgent } from "./agent/MidoraAgent";
+import { AgentNotice } from "./agent/AgentState";
 
 type Message = {
   id: string;
@@ -96,9 +98,7 @@ export default function ShopChat({
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-            <span className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent">
-              <Sparkles className="size-5" aria-hidden />
-            </span>
+            <MidoraAgent pose="waving" className="size-24" />
             <p className="max-w-[16rem] text-xs text-muted">
               Ask {shopName ?? "this shop"} about listings, prices, delivery or availability.
             </p>
@@ -123,12 +123,7 @@ export default function ShopChat({
                   m.role === "user" ? "bg-primary text-primary-foreground" : "bg-primary/5 text-foreground/90"
                 }`}
               >
-                {m.content || (
-                  <span className="inline-flex items-center gap-1.5 text-muted">
-                    <Loader2 className="size-3 animate-spin" aria-hidden />
-                    Thinking…
-                  </span>
-                )}
+                {m.content || <AgentTypingIndicator />}
               </div>
             </div>
           ))
@@ -136,9 +131,9 @@ export default function ShopChat({
       </div>
 
       {error ? (
-        <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-600" role="alert">
+        <AgentNotice tone="error" className="!px-2.5 !py-2 text-xs">
           {error}
-        </p>
+        </AgentNotice>
       ) : null}
 
       <form

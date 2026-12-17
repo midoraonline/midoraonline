@@ -146,7 +146,7 @@ export default function ShopAnalyticsPage({ shop }: { shop: Shop }) {
 
       <Section title="Listings" description="Shown: each time a listing was on someone's screen for at least 1 second, in the last 30 days.">
         {productViewRows.length === 0 ? (
-          <EmptyState message="No listings in this shop yet. Post one to start seeing numbers here." />
+          <EmptyState agent="empty" message="No listings in this shop yet. Post one to start seeing numbers here." />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-xs">
             <table className="w-full text-sm">

@@ -449,6 +449,129 @@ html.modal-open body {
   .auth-check-draw { animation: none; stroke-dashoffset: 0; }
 }
 
+/* Midora agent character (components/agent).
+   Colours are variables so a shop can re-theme every agent below it (agentTheme.ts). */
+:root {
+  --agent-primary: #0F172A;
+  --agent-secondary: #0D9488;
+  --agent-bottoms: #334155;
+  --agent-bottoms-dark: #0a182c;
+  --agent-accent: #F59E0B;
+  --agent-skin: #E0A382;
+  --agent-skin-dark: #bc7f5e;
+  --agent-hair: #1E293B;
+  --agent-hair-light: #4c5769;
+  --agent-tint: #d3ecea;
+}
+@keyframes midora-agent-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+@keyframes midora-agent-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(-16deg); }
+  24% { transform: rotate(8deg); }
+  36% { transform: rotate(-14deg); }
+  48% { transform: rotate(6deg); }
+}
+@keyframes midora-agent-sign {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes midora-agent-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+@keyframes midora-agent-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes midora-agent-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes midora-agent-hop {
+  0%, 55%, 100% { transform: translateY(0); }
+  68% { transform: translateY(-10px); }
+  80% { transform: translateY(0); }
+  88% { transform: translateY(-4px); }
+}
+@keyframes midora-agent-bounce {
+  0%, 100% { transform: translateY(0) scale(1.03, 0.97); }
+  50% { transform: translateY(-14px) scale(1, 1); }
+}
+@keyframes midora-agent-shrug {
+  0% { transform: translateY(0) rotate(0deg); }
+  20% { transform: translateY(-3px) rotate(-3deg); }
+  45% { transform: translateY(0) rotate(3deg); }
+  70% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes midora-agent-alert {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(-2.5deg); }
+  90% { transform: rotate(2.5deg); }
+  94% { transform: rotate(-1.5deg); }
+  97% { transform: rotate(1deg); }
+}
+@keyframes midora-agent-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@keyframes midora-agent-enter {
+  0% { opacity: 0; transform: translateY(14px) scale(0.88); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes midora-agent-ripple {
+  0% { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+.midora-agent-figure {
+  transform-box: view-box;
+  transform-origin: 140px 250px;
+}
+.midora-agent--animated .midora-agent-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: midora-agent-blink 4.8s infinite;
+}
+.midora-agent--animated .midora-agent-wave {
+  transform-box: view-box;
+  transform-origin: 167px 128px;
+  animation: midora-agent-wave 2.2s ease-in-out infinite;
+}
+.midora-agent--animated .midora-agent-sign {
+  transform-box: view-box;
+  transform-origin: 236px 84px;
+  animation: midora-agent-sign 0.9s ease-in-out infinite;
+}
+.midora-agent--animated .midora-agent-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: midora-agent-dot 1.4s infinite;
+}
+.midora-agent--animated.midora-agent-enter { animation: midora-agent-enter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.midora-agent--animated .midora-agent-m-float { animation: midora-agent-float 4.2s ease-in-out infinite; }
+.midora-agent--animated .midora-agent-m-sway { animation: midora-agent-sway 3.6s ease-in-out infinite; }
+.midora-agent--animated .midora-agent-m-hop { animation: midora-agent-hop 2.6s ease-in-out infinite; }
+.midora-agent--animated .midora-agent-m-bounce { animation: midora-agent-bounce 0.9s ease-in-out infinite; }
+.midora-agent--animated .midora-agent-m-shrug { animation: midora-agent-shrug 0.9s ease-out 1, midora-agent-float 4.2s ease-in-out 0.9s infinite; }
+.midora-agent--animated .midora-agent-m-alert { animation: midora-agent-alert 3.4s ease-in-out infinite; }
+.midora-agent--animated .midora-agent-m-pulse { animation: midora-agent-pulse 2.4s ease-in-out infinite; }
+.midora-agent-ripple { animation: midora-agent-ripple 0.9s ease-out 2 both; }
+.midora-agent-orb {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--agent-tint) 55%, white), var(--agent-tint));
+}
+@media (prefers-reduced-motion: reduce) {
+  .midora-agent--animated.midora-agent-enter,
+  .midora-agent--animated .midora-agent-eyes,
+  .midora-agent--animated .midora-agent-wave,
+  .midora-agent--animated .midora-agent-sign,
+  .midora-agent--animated .midora-agent-dot,
+  .midora-agent--animated [class*="midora-agent-m-"],
+  .midora-agent-ripple { animation: none; }
+}
+
 /* ── Base layer ───────────────────────────────────────────── */
 @layer base {
   * {
@@ -1113,6 +1236,16 @@ html.modal-open body {
     font-size: 0.875rem;
     line-height: 1.35;
     z-index: var(--z-toast);
+  }
+
+  /* The agent's face reacts to the toast type (icons set in AppToaster). */
+  .dm-toast [data-icon] {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 9999px;
   }
 
   .dm-toast-title {

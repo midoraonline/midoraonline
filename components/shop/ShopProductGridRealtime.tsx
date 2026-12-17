@@ -8,6 +8,7 @@ import { apiProducts } from "@/lib/api";
 import type { Product } from "@/lib/api/products";
 import { publicSiteOrigin } from "@/lib/publicSite";
 import { productToCard } from "@/lib/productCardMap";
+import { AgentState } from "@/components/agent/AgentState";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { shopInquiryWhatsAppUrl } from "@/lib/whatsappProduct";
 import { useRealtimeTable } from "@/lib/realtime/hooks";
@@ -133,10 +134,11 @@ export default function ShopProductGridRealtime({ shop, initialProducts }: Props
   if (displayProducts.length === 0) {
     return (
       <div className="rounded-2xl border border-foreground/[0.08] bg-foreground/[0.02] px-6 py-10 text-center sm:px-10">
-        <p className="text-sm font-medium text-foreground">No listings yet</p>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-          This shop hasn&apos;t posted anything yet. Check back later, or contact the seller to ask what they have.
-        </p>
+        <AgentState
+          kind="empty"
+          title="No listings yet"
+          message="This shop hasn't posted anything yet. Check back later, or contact the seller to ask what they have."
+        />
         {shopWa ? (
           <a
             href={shopWa}

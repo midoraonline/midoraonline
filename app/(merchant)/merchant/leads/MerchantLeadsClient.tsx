@@ -163,7 +163,7 @@ export default function MerchantLeadsClient({
       </FilterBar>
 
       {!stats ? (
-        <EmptyState message={shops.length ? "No leads for this shop yet." : "Open a shop to start tracking leads."} />
+        <EmptyState agent={shops.length ? "empty" : "onboard"} message={shops.length ? "No leads for this shop yet." : "Open a shop to start tracking leads."} />
       ) : (
         <>
           <StatStrip
@@ -175,9 +175,9 @@ export default function MerchantLeadsClient({
           />
           <Section title="Recent leads">
             {leads.length === 0 ? (
-              <EmptyState message="No leads yet. They show here when buyers tap WhatsApp or message you." />
+              <EmptyState agent="empty" message="No leads yet. They show here when buyers tap WhatsApp or message you." />
             ) : visibleLeads.length === 0 ? (
-              <EmptyState message="No leads match these filters. Try a different status or type." />
+              <EmptyState agent="noResults" message="No leads match these filters. Try a different status or type." />
             ) : (
               <ul className={LIST}>
                 {visibleLeads.map((lead) => (

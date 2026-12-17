@@ -17,7 +17,7 @@ type Props = {
  */
 export default function ShopsBrowseSkeleton({ showPageHeader = true }: Props) {
   return (
-    <SkeletonRegion label="Loading shops">
+    <SkeletonRegion label="Loading shops" agent="shops">
       {showPageHeader ? (
         <div className="mb-6 sm:mb-8">
           <div className="flex flex-wrap items-baseline gap-3">

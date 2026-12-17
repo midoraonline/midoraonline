@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import LeaveLinks from "@/components/LeaveLinks";
+import { AgentState } from "@/components/agent/AgentState";
 
 export default function Error({
   reset,
@@ -11,12 +12,13 @@ export default function Error({
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-background text-foreground">
       <div className="text-center max-w-md">
-        <h1 className="text-xl font-semibold tracking-tight">
-          We couldn’t load this page
-        </h1>
-        <p className="mt-2 text-sm text-foreground/70">
-          Check your data or Wi-Fi, then try again. Or go back to the home page.
-        </p>
+        <AgentState
+          kind="error"
+          as="h1"
+          size="lg"
+          title={<span className="text-xl">We couldn’t load this page</span>}
+          message="Check your data or Wi-Fi, then try again. Or go back to the home page."
+        />
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
           <button
             type="button"

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Send, Sparkles } from "lucide-react";
+import { AgentTypingIndicator, MidoraAgent, MidoraAgentAvatar } from "@/components/agent/MidoraAgent";
+import ShopCreationReminder from "@/components/agent/ShopCreationReminder";
 import { StepProgress, INPUT, TEXTAREA, FormError } from "@/components/post/StepFrame";
 import { BTN_PRIMARY, BTN_PRIMARY_LG, BTN_SECONDARY, BTN_SECONDARY_LG } from "@/components/dashboard/ui";
 import { apiChat, apiShops } from "@/lib/api";
@@ -394,8 +396,8 @@ export default function CreateShopConcierge({
 
   if (!sessionId && !error) {
     return (
-      <div className="flex items-center gap-2 py-8 text-sm text-muted">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
+      <div className="flex flex-col items-center gap-1 py-6 text-center text-sm text-muted" role="status">
+        <MidoraAgent pose="ai-loading" className="size-28" />
         Starting the assistant…
       </div>
     );
@@ -429,6 +431,8 @@ export default function CreateShopConcierge({
           <p className="text-base font-semibold text-foreground">Check your shop details</p>
           <p className="mt-1 text-sm text-muted">We filled in what we could. Change anything that isn&apos;t right.</p>
         </div>
+
+        <ShopCreationReminder kind="aiDraft" />
 
         <ShopPreview form={f} />
         <ShopInsights
@@ -662,8 +666,8 @@ export default function CreateShopConcierge({
   return (
     <div className="flex h-[calc(100dvh-12rem)] min-h-[26rem] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs sm:h-[min(72dvh,680px)]">
       <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-white" aria-hidden>
-          <Sparkles className="size-4" />
+        <span className="relative block size-9 shrink-0 overflow-hidden rounded-full ring-2 ring-[var(--agent-secondary)]/30">
+          <MidoraAgentAvatar className="size-full" />
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">Midora shop assistant</p>
@@ -705,11 +709,7 @@ export default function CreateShopConcierge({
           ) : (
             <AssistantBubble key={m.id}>
               {m.content === "Thinking…" ? (
-                <span className="inline-flex items-center gap-1 py-1" aria-label="Assistant is typing">
-                  <span className="size-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.3s]" />
-                  <span className="size-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.15s]" />
-                  <span className="size-1.5 animate-bounce rounded-full bg-muted" />
-                </span>
+                <AgentTypingIndicator label="Assistant is typing" face={false} />
               ) : (
                 m.content
               )}
@@ -758,8 +758,8 @@ export default function CreateShopConcierge({
 function AssistantBubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-end gap-2">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/10 text-accent" aria-hidden>
-        <Sparkles className="size-3.5" />
+      <span className="block size-8 shrink-0 overflow-hidden rounded-full" aria-hidden>
+        <MidoraAgentAvatar className="size-full" />
       </span>
       <div className="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-md border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground shadow-xs">
         {children}

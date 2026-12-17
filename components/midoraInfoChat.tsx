@@ -4,6 +4,8 @@ import { useState } from "react";
 import { apiMidoraInfoChat } from "@/lib/api";
 import { useAppSession } from "@/lib/state";
 import { platformActionMessage } from "@/lib/platformMessages";
+import { AgentTypingIndicator, MidoraAgent } from "./agent/MidoraAgent";
+import { AgentNotice } from "./agent/AgentState";
 
 type InfoMessage = {
   id: string;
@@ -89,9 +91,12 @@ export default function MidoraInfoChat() {
 
       <div className="mt-1 flex-1 min-h-[180px] max-h-[300px] overflow-y-auto px-3 py-2 space-y-2">
         {messages.length === 0 ? (
-          <p className="text-sm text-muted flex justify-end">
-            {session.user?.full_name ? `Hi, ${session.user.full_name}. ` : "Hi. "}Ask me anything about Midora Online.
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+            <MidoraAgent pose="waving" className="size-24" />
+            <p className="text-sm text-muted">
+              {session.user?.full_name ? `Hi, ${session.user.full_name}. ` : "Hi. "}Ask me anything about Midora Online.
+            </p>
+          </div>
         ) : (
           messages.map((m) => (
             <div
@@ -108,7 +113,7 @@ export default function MidoraInfoChat() {
                     : "bg-primary/5 text-foreground/90")
                 }
               >
-                {cleanMessage(m.content)}
+                {m.id.startsWith("assistant-pending") ? <AgentTypingIndicator /> : cleanMessage(m.content)}
               </div>
             </div>
           ))
@@ -116,9 +121,9 @@ export default function MidoraInfoChat() {
       </div>
 
       {error ? (
-        <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-2xl px-3 py-2">
+        <AgentNotice tone="error" className="!px-2.5 !py-2 text-xs">
           {error}
-        </p>
+        </AgentNotice>
       ) : null}
 
       <form onSubmit={handleSend} className="mt-1 flex items-center gap-2">

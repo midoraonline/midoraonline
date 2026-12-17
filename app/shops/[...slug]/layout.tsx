@@ -7,6 +7,7 @@ import ShopHeader from "@/components/shop/ShopHeader";
 import ShopHeroActionBar from "@/components/shop/ShopHeroActionBar";
 import ShopPageEffects from "@/components/shop/ShopPageEffects";
 import ShopChatWidget from "@/components/shopChatWidget";
+import { shopAgentThemeVars } from "@/components/agent/agentTheme";
 import { locationDisplay } from "@/components/shop/shopUtils";
 import { getShopBySlug, getShopBySlugForMetadata, listShopProducts } from "@/lib/api/server";
 import { isOnlineLocation } from "@/lib/listingLocation";
@@ -101,7 +102,7 @@ export default async function ShopLayout({
   const listingPaths = heroProducts.map((p) => `/products/${productPageSlug(p)}`);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground" style={shopAgentThemeVars(shop)}>
       {!isManagementRoute ? (
         <JsonLd
           data={[

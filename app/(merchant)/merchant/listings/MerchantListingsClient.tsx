@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Package, Plus, Search, X } from "lucide-react";
+import { CheckCircle2, Plus, Search, X } from "lucide-react";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -338,7 +338,7 @@ export default function MerchantListingsClient({
 
       {visibleCount === 0 ? (
         <EmptyState
-          icon={Package}
+          agent="empty"
           title={tab === "all" ? "No listings yet" : undefined}
           message={emptyMessage[tab]}
           action={

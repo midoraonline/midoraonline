@@ -5,7 +5,8 @@ import ShopAnalyticsPage from "@/components/shop/ShopAnalyticsPage";
 import ShopProductGridRealtime from "@/components/shop/ShopProductGridRealtime";
 import ShopTabs from "@/components/shop/ShopTabs";
 import ShopReviews from "@/components/shop/ShopReviews";
-import { MaterialSymbol } from "@/components/MaterialSymbol";
+import { MidoraAgent } from "@/components/agent/MidoraAgent";
+import OpenAgentChatButton from "@/components/agent/OpenAgentChatButton";
 import { VerifiedIcon } from "@/components/icons/VerifiedIcon";
 import ShopHoursStatus from "@/components/shop/ShopHoursStatus";
 import {
@@ -207,26 +208,23 @@ export default async function ShopDetails({
   const conciergeSection = (
     <div className="space-y-4">
       <div className="flex items-start gap-3">
-        <span
-          className="grid size-10 shrink-0 place-items-center rounded-xl"
-          style={{ background: "var(--info-subtle)", color: "var(--info)" }}
-          aria-hidden="true"
-        >
-          <MaterialSymbol name="smart_toy" className="!text-xl" />
-        </span>
+        <MidoraAgent pose="headset-active" className="size-24 shrink-0 sm:size-28" />
         <div className="min-w-0">
           <h2 className="font-display text-lg font-semibold tracking-tight sm:text-xl">
             Need help?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             Ask the {shop.name} AI assistant about listings, prices, stock
-            or delivery. Tap the chat button at the bottom right to start.
+            or delivery. It&apos;s waiting in the chat button at the bottom right.
           </p>
         </div>
       </div>
-      <Link href="/policies" className="dm-btn dm-btn-primary">
-        Read Midora policies
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <OpenAgentChatButton label="Chat with the assistant" />
+        <Link href="/policies" className="dm-btn dm-btn-ghost">
+          Read Midora policies
+        </Link>
+      </div>
     </div>
   );
 

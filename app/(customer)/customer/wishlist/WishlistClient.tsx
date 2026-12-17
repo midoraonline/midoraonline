@@ -48,6 +48,7 @@ export default function WishlistClient({ initialItems, initialTotal }: Props) {
         <ErrorState message={error} onRetry={() => void refresh()} />
       ) : items.length === 0 ? (
         <EmptyState
+          agent="empty"
           message="No saved listings yet. Tap the heart on any listing to save it here."
           action={
             <Link href="/" className={BTN_SECONDARY}>
