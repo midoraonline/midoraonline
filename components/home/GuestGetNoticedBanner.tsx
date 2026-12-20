@@ -36,6 +36,7 @@ export default function GuestGetNoticedBanner({
       trailing={
         <Link
           href="/open-shop"
+          data-tour="open-shop"
           className="dm-focus group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent pl-1.5 pr-3 text-xs font-semibold text-white shadow-sm shadow-accent/30 transition-all hover:bg-accent-hover hover:shadow-md active:scale-95 sm:h-10 sm:text-[13px]"
         >
           <span className="grid size-6 place-items-center rounded-full bg-white/20 sm:size-7">

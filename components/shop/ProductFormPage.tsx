@@ -1,5 +1,6 @@
 "use client";
 
+import { AgentNotice } from "@/components/agent/AgentState";
 import IntentPreviewBlock from "@/components/post/IntentPreviewBlock";
 import ListingPreviewCard from "@/components/post/ListingPreviewCard";
 import ListingTypeSummary from "@/components/shop/ListingTypeSummary";
@@ -16,6 +17,7 @@ import MediaSection from "./product-form/MediaSection";
 import ModerationBanner from "./product-form/ModerationBanner";
 import MoreDetailsSection from "./product-form/MoreDetailsSection";
 import PriceSection from "./product-form/PriceSection";
+import PostIntroTip from "./product-form/PostIntroTip";
 import ProfilePhotoNudge from "./product-form/ProfilePhotoNudge";
 import { buildQualityRequest } from "./product-form/qualityRequest";
 import SubmitBar from "./product-form/SubmitBar";
@@ -98,6 +100,7 @@ export default function ProductFormPage({
         <FormHeader title={pageTitle} backUrl={backUrl} onBack={onBack} flush={flush} />
 
         <form id="product-form-page" onSubmit={(e) => void submit.handleSubmit(e)} noValidate className="space-y-8">
+          {mode === "add" ? <PostIntroTip /> : null}
           {mode === "edit" && product ? <ModerationBanner product={product} /> : null}
           {mode === "add" && !form.sessionUser?.avatar_url ? <ProfilePhotoNudge href={profilePhotoHref} /> : null}
 
@@ -143,7 +146,9 @@ export default function ProductFormPage({
           <p className="text-xs font-medium uppercase tracking-wide text-muted">How buyers will see it</p>
           <ListingPreviewCard draft={draft} shop={form.shop} sellerName={form.sessionUser?.full_name?.trim() || null} />
           {form.shop && !form.shop.whatsapp_verified ? (
-            <p className="text-xs text-muted">Verify your WhatsApp number so buyers get a WhatsApp button.</p>
+            <AgentNotice tone="info" className="py-2 text-xs">
+              Verify your WhatsApp number so buyers get a WhatsApp button.
+            </AgentNotice>
           ) : null}
           <AiCheckButton ai={ai} className="pt-2" />
         </div>
@@ -155,7 +160,7 @@ export default function ProductFormPage({
         saving={submit.saving}
         aiChecking={ai.aiChecking}
         isDirty={form.isDirty}
-        critical={Boolean(ai.aiCheck?.critical)}
+        critical={Boolean(ai.aiCheck?.critical) && !ai.stale}
         onCancel={submit.handleCancel}
         aiButton={<AiCheckButton ai={ai} showHint={false} compact />}
       />

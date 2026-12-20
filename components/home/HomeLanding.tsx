@@ -29,6 +29,7 @@ import { catalogQueryActive, catalogQueryKey } from "@/lib/api/catalogFilters";
 import { toCatalogQuery } from "@/lib/catalogQuery";
 import { useProductSearch } from "@/lib/hooks/useProductSearch";
 import GuestGetNoticedBanner from "@/components/home/GuestGetNoticedBanner";
+import HomeAgentTour from "@/components/home/HomeAgentTour";
 import DemandCapture, { NeedForm } from "@/components/home/DemandCapture";
 import { ProductCardSkeleton } from "@/components/skeletons/Skeleton";
 import { useAppSession } from "@/lib/state";
@@ -492,6 +493,7 @@ export default function HomeLanding({
   return (
     <div className="relative w-full">
       <GuestGetNoticedBanner query={query} onSearch={commitSearch} />
+      <HomeAgentTour />
       <div className="mb-1.5 flex flex-col gap-2 sm:mb-2 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-4">
         <div className="order-1 min-w-0 lg:flex-1">
         <ListingTypeTabs

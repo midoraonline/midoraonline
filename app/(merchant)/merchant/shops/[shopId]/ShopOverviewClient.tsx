@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MidoraAgent } from "@/components/agent/MidoraAgent";
 import { useCallback, useEffect, useState } from "react";
 
 import { apiShops, apiProducts } from "@/lib/api";
@@ -73,8 +74,16 @@ export default function ShopOverviewClient({
   return (
     <div>
       {unverified ? (
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface shadow-xs px-4 py-3">
-          <p className="text-sm text-muted">Verify your ID to get the ID verified badge. It helps buyers trust your shop.</p>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface py-2 pl-2 pr-4 shadow-xs">
+          <div className="flex min-w-0 flex-1 basis-72 items-center gap-3">
+            <MidoraAgent pose="security-shield" className="size-16 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground">Verify your ID to get the ID verified badge</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                Have your national ID, passport or driving permit, and take a selfie holding it. We check it in about 1 working day.
+              </p>
+            </div>
+          </div>
           <Link href={`/merchant/shops/${shopId}/verification`} className={BTN_SECONDARY}>
             {idStatus === "submitted" ? "Send ID for review" : idStatus === "rejected" ? "Fix ID details" : "Verify your ID"}
           </Link>
