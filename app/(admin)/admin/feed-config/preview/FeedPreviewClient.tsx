@@ -170,7 +170,7 @@ export default function FeedPreviewClient() {
               { label: "Moved up", value: totals.up, hint: `In the first ${draftCards.length} cards` },
               { label: "Moved down", value: totals.down, hint: "Compared with the live feed" },
               { label: "New on screen", value: totals.added, hint: "Not in these places before" },
-              { label: "Dropped off", value: totals.left, hint: `Stage ${first.draft.stage} · ${first.draft.eligible} listings qualify` },
+              { label: "Dropped off", value: totals.left, hint: `${first.draft.eligible} listings can show on Home` },
             ]}
           />
           {draftCards.length === 0 ? (

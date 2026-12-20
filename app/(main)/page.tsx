@@ -19,6 +19,7 @@ async function AlgorithmFeed() {
       initialProducts={feed.products}
       initialHasMore={feed.hasMore}
       initialCursor={feed.nextCursor}
+      initialSponsored={feed.sponsored}
     />
   );
 }

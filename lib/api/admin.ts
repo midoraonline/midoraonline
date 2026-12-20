@@ -489,28 +489,6 @@ export type FeedConfigResponse = {
   bounds?: Record<string, [number, number]>;
 };
 
-export type FeedConfigTestRow = {
-  id: string;
-  title: string;
-  shop_id: string;
-  components: Record<string, number>;
-  total: number;
-  baseline_total: number;
-  delta: number;
-};
-
-export type FeedConfigTestResponse = {
-  sample_size: number;
-  results: FeedConfigTestRow[];
-  summary: {
-    sample_size: number;
-    avg_score: number;
-    avg_baseline: number;
-    max_delta: number;
-    min_delta: number;
-  };
-};
-
 export function getFeedConfig() {
   return apiFetch<FeedConfigResponse>("/api/v1/admin/feed/config");
 }
@@ -526,13 +504,6 @@ export function resetFeedConfig() {
   return apiFetch<{ ok: boolean; applied: Record<string, number> }>(
     "/api/v1/admin/feed/config/reset",
     { method: "POST" },
-  );
-}
-
-export function testFeedConfig(overrides: Record<string, number>, sample_size = 25) {
-  return apiFetch<FeedConfigTestResponse>(
-    "/api/v1/admin/feed/config/test",
-    { method: "POST", body: { overrides, sample_size } },
   );
 }
 

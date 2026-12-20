@@ -8,6 +8,8 @@ export type GoogleAiQueryRow = { query: string; clicks: number; impressions: num
 export type AlmostPageOneRow = { query: string; impressions: number; position: number | null; page: string };
 export type GooglePageRow = { page: string; clicks: number; impressions: number; position: number | null };
 export type SearchCountRow = { query: string; count: number };
+/** A search the words didn't match: how often related listings were shown instead, and how often nothing showed. */
+export type SearchMissRow = SearchCountRow & { related_shown: number; empty: number };
 export type BuyerRequestRow = { need: string; count: number };
 
 export type SeoInsights = {
@@ -22,8 +24,9 @@ export type SeoInsights = {
     top_pages: GooglePageRow[];
   };
   on_site: {
+    summary?: { searches: number; no_direct_match: number; empty: number };
     top_searches: SearchCountRow[];
-    no_results: SearchCountRow[];
+    no_direct_match?: SearchMissRow[];
     requests: BuyerRequestRow[];
   };
 };

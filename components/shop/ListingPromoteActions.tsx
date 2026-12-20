@@ -8,6 +8,7 @@ import { Loader2, LocateFixed, RefreshCw, Rocket } from "lucide-react";
 import FormModal from "@/components/FormModal";
 import { platformActionMessage } from "@/lib/platformMessages";
 import { describeBoost } from "@/lib/boostInfo";
+import SponsoredEstimateNote from "@/components/shop/SponsoredEstimateNote";
 import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/dashboard/ui";
 import {
   boostListing,
@@ -95,7 +96,7 @@ function BoostDialog({ listingId, onClose }: { listingId: string; onClose: () =>
                 const free = (allowance?.remaining ?? 0) > 0;
                 return (
                   <li key={pkg.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2.5">
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground">{pkg.name}</p>
                       <p className="text-xs text-muted">
                         {durationLabel(pkg.duration_hours)} · {pkg.price_amount ? UGX.format(pkg.price_amount) : "Free"}
@@ -108,8 +109,13 @@ function BoostDialog({ listingId, onClose }: { listingId: string; onClose: () =>
                       className={free ? BTN_PRIMARY : BTN_SECONDARY}
                     >
                       {busy === pkg.id ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Rocket className="size-4" aria-hidden />}
-                      {free ? "Use free boost" : "Buy boost"}
+                      {free ? "Use free boost" : pkg.kind === "sponsored" ? "Sponsor" : "Buy boost"}
                     </button>
+                    {pkg.kind === "sponsored" && pkg.estimate ? (
+                      <div className="basis-full">
+                        <SponsoredEstimateNote estimate={pkg.estimate} days={Math.max(Math.round(pkg.duration_hours / 24), 1)} />
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
