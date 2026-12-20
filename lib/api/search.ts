@@ -65,6 +65,8 @@ export type SearchProductsResponse = {
   /** Place taken from the query ("plumber in Masaka"); results are limited to it. */
   query_location?: string | null;
   mode: SearchMode;
+  /** False when no listing matched the words; `items` are similar listings instead. Older APIs omit it. */
+  direct_match?: boolean;
 };
 
 export type TrendingSearchTerm = {

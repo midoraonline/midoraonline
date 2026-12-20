@@ -603,6 +603,10 @@ export default function HomeLanding({
                 <p className="text-[11px] text-muted sm:text-xs">
                   Products, services and opportunities in one place
                 </p>
+              ) : isSearching && !search.loading && !search.directMatch && displayProducts.length > 0 ? (
+                <p className="text-[11px] text-muted sm:text-xs" role="status">
+                  No exact matches. These are similar listings.
+                </p>
               ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-3 pt-1">

@@ -198,7 +198,7 @@ export default function InsightsClient() {
                   <tr key={`${r.kind}:${r.what}:${r.where}`} className="border-b border-border/30">
                     <td className="py-2 pr-3 font-medium text-foreground">{r.what}</td>
                     <td className="py-2 pr-3 capitalize">{r.where}</td>
-                    <td className="py-2 pr-3 text-muted">{r.kind === "request" ? "Asked" : "Searched, no results"}</td>
+                    <td className="py-2 pr-3 text-muted">{r.kind === "request" ? "Asked" : "Searched, no direct match"}</td>
                     <td className="py-2 text-right tabular-nums">{fmt(r.count)}</td>
                   </tr>
                 ))}

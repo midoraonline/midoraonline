@@ -135,6 +135,8 @@ export function useProductSearch({
     error: error ? platformActionMessage(error, "We couldn't search right now. Try again.") : null,
     retry: () => void mutate(),
     mode: (data?.mode ?? null) as SearchMode | null,
+    /** Only false when the API says nothing matched directly (it then shows similar listings). */
+    directMatch: data?.direct_match !== false,
     queryLocation: active ? (data?.query_location ?? null) : null,
     searchedText: data?.query ?? null,
     total: data?.total ?? 0,
