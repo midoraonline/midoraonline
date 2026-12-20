@@ -3,12 +3,30 @@ import { apiFetch } from "./base";
 import type { BoostInfo } from "@/lib/boostInfo";
 import { markFeedStale } from "@/lib/feedFreshness";
 
+/** What a sponsored package would likely get this listing. Shares are 0–1, counts are per day; all are estimates. */
+export type SponsoredEstimate = {
+  others: number;
+  row_size: number;
+  row_min: number;
+  row_live: boolean;
+  in_row: number;
+  first_three: number;
+  usual_position: number | null;
+  reorder_minutes: number;
+  visits_per_day: number;
+  in_row_per_day: number;
+  first_three_per_day: number;
+};
+
 export type BoostPackage = {
   id: string;
   name: string;
   duration_hours: number;
   price_amount: number;
   score_bonus: number;
+  kind?: "boost" | "sponsored";
+  /** Sponsored packages only. */
+  estimate?: SponsoredEstimate | null;
 };
 
 export type RepostStatus = {

@@ -12,7 +12,8 @@ export type PreviewScores = FeedPreviewSide["scores"];
 export type PreviewCard = { card: ProductCardData; position: number };
 
 const MODE_LABEL: Record<string, string> = {
-  exploration: "Discovery slot",
+  discovery: "Discovery",
+  exploration: "Discovery",
   wildcard: "Wildcard",
   boosted: "Boosted",
   sponsored: "Sponsored",
@@ -54,7 +55,7 @@ export default function PreviewGrid({
   compact?: boolean;
 }) {
   const grid = compact
-    ? "grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3 [&>*]:min-w-0"
+    ? "grid grid-cols-2 gap-2 sm:gap-3 [&>*]:min-w-0"
     : "grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-5 [&>*]:min-w-0";
   return (
     <ul className={grid}>
@@ -62,17 +63,21 @@ export default function PreviewGrid({
         const info = scores[card.id];
         const mode = card.placement && card.placement !== "organic" ? card.placement : info?.mode;
         return (
-          <li key={card.id} className={productCardSlotClass(card)}>
-            <div className="mb-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] tabular-nums text-foreground-muted">
+          // Column layout: the header lines take their height first and the card fills the rest, so it never spills into the next row.
+          <li key={card.id} className={`${productCardSlotClass(card)} flex flex-col`}>
+            {/* Fixed one-line header so every card in a row starts at the same height. */}
+            <div className="flex h-5 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] tabular-nums text-muted">
               <span className="font-semibold text-foreground">#{position}</span>
               <Change move={changes?.[card.id]} />
               <span>{TYPE_LABEL[card.item_type ?? "product"] ?? "Product"}</span>
-              {mode && MODE_LABEL[mode] ? <span className="rounded-md bg-warning-subtle px-1 text-warning">{MODE_LABEL[mode]}</span> : null}
+              {mode && MODE_LABEL[mode] ? <span className="truncate rounded-md bg-warning-subtle px-1 text-warning">{MODE_LABEL[mode]}</span> : null}
             </div>
-            <div className="mb-1.5">
+            <div className="mb-1">
               <ScoreBlock info={info} mode={mode} />
             </div>
-            <ProductCard product={card} layout="vertical" trackImpressions={false} />
+            <div className="min-h-0 flex-1">
+              <ProductCard product={card} layout="vertical" trackImpressions={false} />
+            </div>
           </li>
         );
       })}

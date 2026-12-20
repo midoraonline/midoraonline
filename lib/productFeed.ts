@@ -17,9 +17,11 @@ export type HomeFeedPage = {
   products: ProductCardData[];
   hasMore: boolean;
   nextCursor: string | null;
+  sponsored: ProductCardData[];
 };
 
 const EMPTY_FEED: HomeFeedPage = {
+  sponsored: [],
   products: [],
   hasMore: false,
   nextCursor: null,
@@ -52,6 +54,7 @@ export const loadHomeFeed = cache(async function loadHomeFeed(
         products,
         hasMore: Boolean(data.has_more && data.next_cursor),
         nextCursor: data.next_cursor ?? null,
+        sponsored: category ? [] : toCards(data.sponsored ?? []),
       };
     }
   } catch {
@@ -74,6 +77,7 @@ export const loadHomeFeed = cache(async function loadHomeFeed(
       products,
       hasMore: full,
       nextCursor: full ? "p:2" : null,
+      sponsored: [],
     };
   } catch {
     return EMPTY_FEED;

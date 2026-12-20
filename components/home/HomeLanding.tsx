@@ -30,6 +30,8 @@ import { toCatalogQuery } from "@/lib/catalogQuery";
 import { useProductSearch } from "@/lib/hooks/useProductSearch";
 import GuestGetNoticedBanner from "@/components/home/GuestGetNoticedBanner";
 import HomeAgentTour from "@/components/home/HomeAgentTour";
+import SponsoredRow from "@/components/home/SponsoredRow";
+import FeedRefreshButton from "@/components/home/FeedRefreshButton";
 import DemandCapture, { NeedForm } from "@/components/home/DemandCapture";
 import { ProductCardSkeleton } from "@/components/skeletons/Skeleton";
 import { useAppSession } from "@/lib/state";
@@ -64,17 +66,22 @@ function EmptyState({ message }: { message: string }) {
   );
 }
 
+const NO_SPONSORED: ProductCardData[] = [];
+
 type Props = {
   initialProducts: ProductCardData[];
   initialHasMore?: boolean;
   initialCursor?: string | null;
+  initialSponsored?: ProductCardData[];
 };
 
 export default function HomeLanding({
   initialProducts,
   initialHasMore,
   initialCursor = null,
+  initialSponsored = NO_SPONSORED,
 }: Props) {
+  const [sponsored, setSponsored] = useState(initialSponsored);
   const [products, setProducts] = useState(initialProducts);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilterSelection>(EMPTY_CATEGORY_FILTER);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -131,10 +138,11 @@ export default function HomeLanding({
     if (catalogQueryActive(catalogRef.current)) return;
     const next = continuationFrom(initialProducts.length, initialHasMore, initialCursor);
     setProducts(initialProducts);
+    setSponsored(initialSponsored);
     seenIdsRef.current = new Set(initialProducts.map((p) => p.id));
     setHasMore(next.hasMore);
     nextCursorRef.current = next.cursor;
-  }, [initialProducts, initialHasMore, initialCursor]);
+  }, [initialProducts, initialHasMore, initialCursor, initialSponsored]);
 
   // Category and sheet filters are applied by the API. Skip the SSR catalog,
   // including a StrictMode effect replay that would otherwise fetch it again.
@@ -168,6 +176,7 @@ export default function HomeLanding({
         const cards = (data.algorithm ?? []).map((p) => homeFeedProductToCard(p, site));
         seenIdsRef.current = new Set(cards.map((c) => c.id));
         setProducts(cards);
+        setSponsored((data.sponsored ?? []).map((p) => homeFeedProductToCard(p, site)));
         const browsed = catalogRef.current.category;
         if (browsed) {
           track("marketplace:search", {
@@ -239,6 +248,7 @@ export default function HomeLanding({
       loadingMoreRef.current = false;
       setLoadingMore(false);
       setProducts(cards);
+      setSponsored((data.sponsored ?? []).map((p) => homeFeedProductToCard(p, site)));
       nextCursorRef.current = data.next_cursor ?? null;
       setHasMore(Boolean(data.has_more && data.next_cursor));
     } catch {
@@ -570,6 +580,7 @@ export default function HomeLanding({
         />
       ) : null}
       <div id="products-feed" className="min-w-0 space-y-2">
+        {!isSearching && !anyFiltersActive ? <SponsoredRow items={sponsored} /> : null}
         <section className="space-y-2">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <div className="min-w-0 flex-1">
@@ -614,7 +625,14 @@ export default function HomeLanding({
                 >
                   {displayProducts.length} result{displayProducts.length !== 1 ? "s" : ""} · Clear
                 </button>
-              ) : null}
+              ) : (
+                <FeedRefreshButton
+                  onRefresh={async () => {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    await reloadFeed(true);
+                  }}
+                />
+              )}
             </div>
           </div>
 
