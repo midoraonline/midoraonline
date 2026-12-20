@@ -34,7 +34,8 @@ const PROGRESS: VerificationStatus[] = ["verified", "pending", "submitted", "rej
  * The ID badge counts for the whole account, so one verified (or in-review) shop is enough.
  */
 export function identityStep(shops: Pick<Shop, "id" | "trust_badges" | "identity_status">[]): IdentityStep | null {
-  if (shops.length === 0) return { label: NEXT.unverified!, href: "/merchant/shops", status: "unverified" };
+  // ID checks hang off a shop, so a seller without one opens a shop first.
+  if (shops.length === 0) return { label: "Open a shop", href: "/open-shop", status: "unverified" };
   const statusOf = (s: (typeof shops)[number]): VerificationStatus =>
     s.trust_badges?.includes("identity_verified") ? "verified" : (s.identity_status ?? "unverified");
   const best = [...shops].sort((a, b) => PROGRESS.indexOf(statusOf(a)) - PROGRESS.indexOf(statusOf(b)))[0];

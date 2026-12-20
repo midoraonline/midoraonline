@@ -31,6 +31,10 @@ export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: 
   const [aiCheck, setAiCheck] = useState<ListingQualityResponse | null>(null);
   const [aiChecking, setAiChecking] = useState(false);
   const [dismissed, setDismissed] = useState<Partial<Record<SuggestionKey, boolean>>>({});
+  /** The seller ran the check at least once; after they edit, posting doesn't run it again (server moderation still checks). */
+  const [hasChecked, setHasChecked] = useState(false);
+  /** Suggestions used since the last check; the other suggestions stay until used or dismissed. */
+  const [applied, setApplied] = useState<SuggestionKey[]>([]);
 
   // A manual edit drops the stale verdict; applying one suggestion sets this
   // ref first so it doesn't wipe the other suggestions still pending review.
@@ -43,6 +47,7 @@ export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: 
     }
     setAiCheck(null);
     setDismissed({});
+    setApplied([]);
   }, [
     draft.title,
     draft.description,
@@ -64,6 +69,9 @@ export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: 
     try {
       const result = await checkListingQuality(buildRequest());
       setAiCheck(result);
+      setHasChecked(true);
+      setDismissed({});
+      setApplied([]);
       // The results sit at the end of the form; bring them into view wherever the button was.
       requestAnimationFrame(() =>
         document.getElementById("ai-review-results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -85,11 +93,14 @@ export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: 
   const dismiss = (key: SuggestionKey) => setDismissed((s) => ({ ...s, [key]: true }));
 
   function apply(key: SuggestionKey, patch: Partial<FormDraft>) {
-    applyingSuggestionRef.current = true;
-    setDraft((d) => ({ ...d, ...patch }));
+    // Only skip the "manual edit" reset when this actually changes the draft, or the next real edit would be missed.
+    const changes = (Object.keys(patch) as (keyof FormDraft)[]).some((k) => patch[k] !== draft[k]);
+    if (changes) {
+      applyingSuggestionRef.current = true;
+      setDraft((d) => ({ ...d, ...patch }));
+    }
     dismiss(key);
-    // Clearing the verdict lets the next save re-check the edited copy instead of blocking on ok=false.
-    setAiCheck(null);
+    setApplied((a) => (a.includes(key) ? a : [...a, key]));
   }
 
   function applySuggestion(key: SuggestionKey) {
@@ -111,6 +122,11 @@ export function useAiReview(draft: FormDraft, setDraft: SetDraft, buildRequest: 
     setAiCheck,
     aiChecking,
     setAiChecking,
+    hasChecked,
+    setHasChecked,
+    applied,
+    /** The verdict predates suggestions the seller used, so it no longer blocks posting. */
+    stale: applied.length > 0,
     dismissed,
     dismiss,
     runQualityCheck,

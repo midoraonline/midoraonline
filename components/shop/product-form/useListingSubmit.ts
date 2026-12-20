@@ -65,14 +65,19 @@ export function useListingSubmit(opts: Options) {
     router.push(backUrl);
   }
 
-  /** The AI check runs before the API call; if the checker itself fails, server moderation decides. */
+  /**
+   * The AI check runs once before the first post. If the seller already checked and then edited,
+   * we post without checking again: server moderation reviews every new or edited listing anyway.
+   */
   async function passesAiGate(): Promise<boolean> {
     let verdict = ai.aiCheck;
+    if ((verdict === null && ai.hasChecked) || ai.stale) return true;
     if (verdict === null) {
       ai.setAiChecking(true);
       try {
         verdict = await checkListingQuality(opts.buildRequest());
         ai.setAiCheck(verdict);
+        ai.setHasChecked(true);
       } catch {
         toast.message("AI check skipped", {
           description: "We couldn't reach the AI check, so we're saving without it.",

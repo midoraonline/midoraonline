@@ -150,7 +150,7 @@ export default function BottomNav() {
                 aria-current={isActive ? "page" : undefined}
                 className="dm-focus relative flex h-full items-end justify-center pb-1"
               >
-                <span className="absolute -top-[var(--bottom-nav-fab-lift)] left-1/2 grid size-12 -translate-x-1/2 place-items-center rounded-full bg-accent text-white shadow-lg ring-[length:var(--bottom-nav-fab-ring)] ring-surface transition-transform active:scale-[0.98]">
+                <span data-tour="post" className="absolute -top-[var(--bottom-nav-fab-lift)] left-1/2 grid size-12 -translate-x-1/2 place-items-center rounded-full bg-accent text-white shadow-lg ring-[length:var(--bottom-nav-fab-ring)] ring-surface transition-transform active:scale-[0.98]">
                   <MaterialSymbol name={tab.icon} className="!text-3xl" />
                 </span>
                 <span className="whitespace-nowrap text-[10px] font-bold leading-none tracking-tight text-accent">

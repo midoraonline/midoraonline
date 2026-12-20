@@ -379,6 +379,7 @@ export default function Navbar({
                 </Link>
                 <Link
                   href="/post-item"
+                  data-tour="post"
                   className="hidden items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-all dm-focus hover:bg-accent-hover hover:shadow-md lg:inline-flex"
                   aria-label="Post a listing"
                 >
@@ -388,6 +389,7 @@ export default function Navbar({
                 {(!session.ownedShopIds || session.ownedShopIds.length === 0) ? (
                   <Link
                     href="/open-shop"
+                    data-tour="open-shop"
                     className="hidden text-xs font-semibold text-muted transition-colors hover:text-foreground lg:inline"
                     title="Stats, tidy listings and a shop link to share"
                   >

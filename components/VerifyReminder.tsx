@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -12,13 +12,16 @@ import { apiAuth, apiShops } from "@/lib/api";
 import { useAppSession } from "@/lib/state";
 import { usePublicSettings } from "@/lib/hooks/usePlatformAnalytics";
 import { identityStep } from "@/lib/shop/shopStatus";
+import { buildVerifySteps, type VerifyStep } from "@/lib/shop/verifySteps";
 
-type Step = { key: string; label: string; done: boolean; href?: string };
+const DISMISS_KEY = "midora:verify-reminder:dismissed";
+const LINK_BTN =
+  "dm-focus inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-60";
 
 /**
  * In-platform verification reminder, tailored by role:
  * - customer: verify email
- * - merchant: verify email, phone, then business identity
+ * - merchant: verify email, phone, then ID (each step says what to have ready and links to where it's done)
  * - admin/staff: nothing
  */
 export default function VerifyReminder() {
@@ -31,6 +34,15 @@ export default function VerifyReminder() {
   const [cooldown, setCooldown] = useState(false);
   const settings = usePublicSettings();
 
+  // Closing hides it for this visit only; it comes back next time until the steps are done.
+  useEffect(() => {
+    try {
+      setDismissed(window.sessionStorage.getItem(DISMISS_KEY) === "1");
+    } catch {
+      /* storage blocked: show it */
+    }
+  }, []);
+
   const { data: shops } = useSWR(
     session.isAuthenticated && isMerchant ? "verify-reminder:my-shops" : null,
     () => apiShops.myShops().then((r) => r.items),
@@ -40,6 +52,26 @@ export default function VerifyReminder() {
   if (role === "admin" || role === "staff") return null;
 
   const settingsLink = settingsHref(role);
+  const steps = buildVerifySteps({
+    email: user.email,
+    emailVerified: !!user.email_verified,
+    phoneRequired: isMerchant && !!settings.flags.phone_verification_required,
+    phoneVerified: !!user.phone_verified,
+    // Same rules as the shop verification page: nothing to do once the ID is verified or in review.
+    identity: isMerchant && shops ? identityStep(shops) : null,
+    hasShop: !!shops?.length,
+    settingsLink,
+  });
+  if (steps.length === 0) return null;
+
+  function close() {
+    setDismissed(true);
+    try {
+      window.sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      /* storage blocked: closes until reload */
+    }
+  }
 
   async function resend() {
     if (sending || cooldown) return;
@@ -63,64 +95,64 @@ export default function VerifyReminder() {
     }
   }
 
-  const steps: Step[] = [{ key: "email", label: "Verify your email", done: !!user.email_verified }];
-  if (isMerchant) {
-    if (settings.flags.phone_verification_required) {
-      steps.push({ key: "phone", label: "Verify your phone number", done: !!user.phone_verified, href: settingsLink });
-    }
-    // Same rules as the shop verification page: nothing to do once the ID is verified or in review.
-    const id = shops ? identityStep(shops) : null;
-    if (id) steps.push({ key: "identity", label: id.label, done: false, href: id.href });
-  }
-  const pending = steps.filter((s) => !s.done);
-  if (pending.length === 0) return null;
+  const actions = (s: VerifyStep) =>
+    s.key === "email" ? (
+      <>
+        <button type="button" onClick={() => void resend()} disabled={sending || cooldown} className={LINK_BTN}>
+          {sending ? <Loader2 className="size-3 animate-spin" aria-hidden /> : null}
+          {cooldown ? "Email sent" : "Resend email"}
+        </button>
+        <Link href={`${settingsLink}#settings-email`} className="text-xs font-medium text-accent underline-offset-2 hover:underline">
+          Use a code instead
+        </Link>
+      </>
+    ) : s.cta ? (
+      <Link href={s.cta.href} className={LINK_BTN}>
+        {s.cta.label}
+      </Link>
+    ) : null;
 
   return (
-    <div
-      role="status"
-      className="mb-4 flex flex-col gap-3 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm sm:flex-row sm:items-center"
+    <section
+      aria-labelledby="verify-reminder-title"
+      className="relative mb-4 flex gap-3 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm"
     >
-      <MidoraAgent pose="security-shield" className="hidden size-16 shrink-0 sm:block" />
-      <div className="min-w-0 flex-1">
-        <p className="font-medium text-foreground">
+      <MidoraAgent pose="security-shield" className="hidden size-20 shrink-0 self-center sm:block" />
+      <div className="min-w-0 flex-1 pr-8">
+        <p id="verify-reminder-title" className="font-medium text-foreground">
           {isMerchant ? "Verify your details so buyers can trust your shop" : "Verify your email to keep your account safe"}
         </p>
-        <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {pending.map((s) =>
-            s.key === "email" ? (
-              <li key={s.key} className="flex items-center gap-2">
-                <span className="text-muted">Check your inbox for the link.</span>
-                <button
-                  type="button"
-                  onClick={() => void resend()}
-                  disabled={sending || cooldown}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-60"
-                >
-                  {sending ? <Loader2 className="size-3 animate-spin" aria-hidden /> : null}
-                  {cooldown ? "Email sent" : "Resend email"}
-                </button>
-                <Link href={settingsLink} className="text-xs font-medium text-accent underline-offset-2 hover:underline">
-                  Use a code instead
-                </Link>
-              </li>
-            ) : (
-              <li key={s.key}>
-                <Link href={s.href ?? settingsLink} className="font-medium text-accent underline-offset-2 hover:underline">
-                  {s.label}
-                </Link>
-              </li>
-            ),
-          )}
-        </ul>
+        <p className="mt-0.5 text-xs text-muted">
+          {steps.length === 1 ? "1 step left. It takes a few minutes." : `${steps.length} steps left. Each takes a few minutes.`}
+        </p>
+        <ol className="mt-3 space-y-2">
+          {steps.map((s, i) => (
+            <li
+              key={s.key}
+              className="flex flex-col gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex min-w-0 gap-2.5">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/15 text-xs font-semibold tabular-nums text-accent">
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground">{s.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted">{s.need}</p>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2 pl-8 sm:pl-0">{actions(s)}</div>
+            </li>
+          ))}
+        </ol>
       </div>
       <button
         type="button"
-        onClick={() => setDismissed(true)}
+        onClick={close}
         aria-label="Close"
-        className="self-end rounded-lg p-1.5 text-muted hover:bg-foreground/5 hover:text-foreground sm:self-center"
+        className="dm-focus absolute right-2 top-2 rounded-lg p-1.5 text-muted hover:bg-foreground/5 hover:text-foreground"
       >
-        <X className="size-4" />
+        <X className="size-4" aria-hidden />
       </button>
-    </div>
+    </section>
   );
 }

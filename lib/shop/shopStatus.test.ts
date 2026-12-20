@@ -16,8 +16,8 @@ describe("identityStep", () => {
     expect(identityStep([{ id: "a", identity_status: "rejected" }])?.label).toBe("Fix your ID details");
   });
 
-  it("sends sellers with no shop to their shops page", () => {
-    expect(identityStep([])?.href).toBe("/merchant/shops");
+  it("sends sellers with no shop to open one first", () => {
+    expect(identityStep([])).toEqual({ label: "Open a shop", href: "/open-shop", status: "unverified" });
   });
 });
 

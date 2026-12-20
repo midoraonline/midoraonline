@@ -725,6 +725,7 @@ export default function ProductFilters({ products, filters, onChange, contextPar
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
+          data-tour="filters"
           aria-label={hasActiveFilters ? `Sort and filter, ${count} active` : "Sort and filter"}
           className={`relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all active:scale-95 ${
             hasActiveFilters

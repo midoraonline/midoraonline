@@ -1,3 +1,4 @@
+import { MidoraAgent, type AgentPoseId } from "@/components/agent/MidoraAgent";
 import { BTN_GHOST, BTN_SECONDARY, StatusDot } from "@/components/dashboard/ui";
 import type { CategoryParts } from "@/lib/categories";
 import type { FormDraft } from "./types";
@@ -33,6 +34,14 @@ function SuggestionRow({
   );
 }
 
+const VERDICT: Record<"checking" | "good" | "improve" | "critical" | "applied", { pose: AgentPoseId; say: string }> = {
+  applied: { pose: "thumbs-up", say: "Added to your listing. Use any other suggestion below, or post when you're ready." },
+  checking: { pose: "ai-loading", say: "I'm reading your listing and photos. This takes a few seconds." },
+  good: { pose: "thumbs-up", say: "Your listing looks good. You can post it now." },
+  improve: { pose: "checklist", say: "Good start. A few changes below will help buyers trust it." },
+  critical: { pose: "warning", say: "Fix the problems below before you post. Buyers rely on what you write." },
+};
+
 /** AI check results. The button lives under the preview (desktop) and in the submit bar (phone). */
 export default function AiReviewSection({
   ai,
@@ -43,24 +52,44 @@ export default function AiReviewSection({
   kind: FormDraft["kind"];
   categoryParts: CategoryParts;
 }) {
-  const { aiCheck, dismissed, dismiss, applySuggestion } = ai;
+  const { aiCheck, aiChecking, dismissed, dismiss, applySuggestion, stale } = ai;
   const showCategory =
     kind === "product" &&
     aiCheck?.suggested_category &&
     !dismissed.category &&
     (aiCheck.suggested_subcategory || aiCheck.suggested_category) !==
       (categoryParts.subcategoryLabel || categoryParts.parentLabel);
-  if (!aiCheck) return null;
+  if (!aiCheck && !aiChecking) return null;
+  const verdict =
+    aiChecking || !aiCheck
+      ? VERDICT.checking
+      : stale
+        ? VERDICT.applied
+        : aiCheck.critical
+        ? VERDICT.critical
+        : aiCheck.ok
+          ? VERDICT.good
+          : VERDICT.improve;
   return (
     <section
       id="ai-review-results"
       aria-labelledby="ai-review-heading"
+      aria-busy={aiChecking}
       className="scroll-mt-24 space-y-4 rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-6"
     >
-      <h2 id="ai-review-heading" className="text-sm font-semibold text-foreground">
-        AI check
-      </h2>
-      <div className="space-y-4 rounded-lg border border-border bg-surface-subtle/60 p-4" aria-live="polite">
+      <div className="flex items-center gap-3">
+        <MidoraAgent key={verdict.pose} pose={verdict.pose} className="-my-2 size-20 shrink-0" />
+        <div className="min-w-0">
+          <h2 id="ai-review-heading" className="text-sm font-semibold text-foreground">
+            AI check
+          </h2>
+          <p className="mt-0.5 text-sm text-muted" aria-live="polite">
+            {verdict.say}
+          </p>
+        </div>
+      </div>
+      {aiChecking || !aiCheck ? null : (
+      <div className="space-y-4 rounded-lg border border-border bg-surface-subtle/60 p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-semibold tabular-nums text-foreground">{aiCheck.score}</span>
@@ -119,6 +148,7 @@ export default function AiReviewSection({
           />
         ) : null}
       </div>
+      )}
     </section>
   );
 }
